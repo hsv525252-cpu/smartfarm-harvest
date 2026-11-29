@@ -1040,7 +1040,7 @@
         <div class="card-title">🧾 지출 금액</div>
         <div class="f-grid c2">
           <div class="f-field"><span>금액 (원)</span><input type="text" inputmode="numeric" class="in-input" id="finCostAmount" placeholder="0" oninput="onFinInput()"></div>
-          <div class="f-field"><span>메모</span><input type="text" class="txt-input" id="finCostMemo" placeholder="예: 등유 200L">
+          <div class="f-field"><span>메모</span><input type="text" class="txt-input" id="finCostMemo" placeholder="예: 등유 200L"></div>
         </div>
       </div>
       <div class="fert-actions">
@@ -2136,12 +2136,16 @@
 
       /* 종합 균형 */
       if (v.stem_dia !== null && v.flower_pos !== null) {
-        var veg = (v.stem_dia > 9.5 ? 1 : 0) + (v.flower_pos > 55 ? 1 : 0);
-        var gen = (v.stem_dia < 7.5 ? 1 : 0) + (v.flower_pos < 40 ? 1 : 0);
-        if (veg > gen) {
-          b.add('warn', '종합 — 영양생장 우세', '경경·개화위치가 모두 영양 쪽으로 기울었습니다. 야간온도를 1~2℃ 낮추고, 급액 EC 0.2 상향, 관수 간격 확대로 생식생장으로 전환하세요.');
-        } else if (gen > veg) {
-          b.add('warn', '종합 — 생식생장 우세', '착과에 힘이 쏠려 세력이 빠질 수 있습니다. 야간온도 1~2℃ 상향, 급액 EC 0.2 하향, 필요하면 적과로 균형을 잡으세요.');
+        var vegWhy = [];
+        var genWhy = [];
+        if (v.stem_dia > 9.5) vegWhy.push('경경 ' + fmt1(v.stem_dia) + 'mm');
+        if (v.flower_pos > 55) vegWhy.push('개화위치 ' + fmt1(v.flower_pos) + 'cm');
+        if (v.stem_dia < 7.5) genWhy.push('경경 ' + fmt1(v.stem_dia) + 'mm');
+        if (v.flower_pos < 40) genWhy.push('개화위치 ' + fmt1(v.flower_pos) + 'cm');
+        if (vegWhy.length > genWhy.length) {
+          b.add('warn', '종합 — 영양생장 우세 (' + vegWhy.join(' · ') + ')', '적정 범위를 벗어난 지표만 보면 영양생장 쪽입니다. 야간온도를 1~2℃ 낮추고, 급액 EC 0.2 상향, 관수 간격 확대로 생식생장으로 전환하세요.');
+        } else if (genWhy.length > vegWhy.length) {
+          b.add('warn', '종합 — 생식생장 우세 (' + genWhy.join(' · ') + ')', '적정 범위를 벗어난 지표만 보면 생식생장 쪽입니다. 착과에 힘이 쏠려 세력이 빠질 수 있으니 야간온도 1~2℃ 상향, 급액 EC 0.2 하향, 필요하면 적과로 균형을 잡으세요.');
         } else {
           b.add('good', '종합 — 영양·생식 균형', '경경과 개화위치가 모두 적정 범위입니다. 지금의 야간온도·급액 관리 패턴을 유지하세요.');
         }
@@ -2297,7 +2301,7 @@
       if (hd) {
         var left = dayDiff(hd, getLocalToday());
         if (left > 0) {
-          b.add('bad', 'PLS 제한 중 — 출하가능일 ' + hd + ' (D-' + left + ')', '수확 전 사용제한 ' + Math.round(phi) + '일 약제입니다. 오늘(' + getLocalToday() + ')부터 ' + left + '일간은 이 동의 오이를 출하할 수 없습니다. ' + hd + ' 이후에 수확·출하하세요.');
+          b.add('warn', 'PLS 제한 중 — 출하가능일 ' + hd + ' (D-' + left + ')', '수확 전 사용제한 ' + Math.round(phi) + '일 약제입니다. 오늘(' + getLocalToday() + ')부터 ' + left + '일간은 이 동의 오이를 출하할 수 없습니다. ' + hd + ' 이후에 수확·출하하세요.');
         } else {
           b.add('good', 'PLS 해제 — 출하가능일 ' + hd, '제한 기간이 지났습니다(' + (left === 0 ? '오늘이 마지막 날' : Math.abs(left) + '일 경과') + '). 오늘 수확분부터 출하 가능합니다.');
         }
