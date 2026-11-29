@@ -2573,8 +2573,13 @@
         var isCost = r.kind.indexOf('지출') >= 0;
         var detail = '';
         if (!isCost) {
-          detail = '특 ' + (r.box_special || 0) + ' · 상 ' + (r.box_high || 0) + ' · 보통 ' + (r.box_normal || 0) + '박스';
-          if (r.unit_price) detail += ' · 장당 ' + fmtWon(r.unit_price);
+          var boxes = (r.box_special || 0) + (r.box_high || 0) + (r.box_normal || 0);
+          if (boxes > 0) {
+            detail = '특 ' + (r.box_special || 0) + ' · 상 ' + (r.box_high || 0) + ' · 보통 ' + (r.box_normal || 0) + '박스';
+            if (r.unit_price) detail += ' · 장당 ' + fmtWon(r.unit_price);
+          } else {
+            detail = '낱개 직거래';
+          }
         } else {
           detail = '지출';
         }
