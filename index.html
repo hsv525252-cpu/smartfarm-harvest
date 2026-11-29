@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="수확량 입력">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>스마트팜 1~6동 수확량 입력</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 16px 16px 36px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #f4f7f2;
+      color: #1e291b;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .total-badge {
+      background: #2e7d32;
+      color: #fff;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      padding: 8px 10px;
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+    }
+    .date-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: #eef3eb;
+      font-size: 18px;
+      font-weight: 700;
+      color: #2e7d32;
+      cursor: pointer;
+    }
+    .date-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      color: #1e291b;
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .house-card {
+      background: #fff;
+      border: 2px solid #e2eadf;
+      border-radius: 18px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+    .house-card:active {
+      transform: scale(0.97);
+    }
+    .house-card.filled {
+      border-color: #4caf50;
+      background: #f3fbf3;
+    }
+    .house-icon {
+      font-size: 32px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .house-name {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .house-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #2e7d32;
+    }
+    .house-val.empty {
+      font-size: 14px;
+      font-weight: 600;
+      color: #94a391;
+    }
+    .note-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .note-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #556352;
+      margin-bottom: 8px;
+    }
+    .note-row {
+      display: flex;
+      gap: 8px;
+    }
+    .note-input {
+      flex: 1;
+      border: 1.5px solid #dce5d8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    .note-save {
+      border: none;
+      border-radius: 10px;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+    .sheet-link {
+      display: block;
+      text-align: center;
+      color: #4a6347;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 8px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 22px 20px 30px;
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .modal-close {
+      border: none;
+      background: #f0f3ee;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .box-input-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .box-input {
+      width: 140px;
+      text-align: center;
+      font-size: 36px;
+      font-weight: 800;
+      padding: 10px;
+      border: 2px solid #4caf50;
+      border-radius: 14px;
+      outline: none;
+    }
+    .unit { font-size: 18px; font-weight: 700; color: #556352; }
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .quick-btn {
+      border: none;
+      border-radius: 10px;
+      background: #eef5ec;
+      color: #1b5e20;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 11px 0;
+      cursor: pointer;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-clear {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      background: #f2f4f1;
+      color: #556352;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+    }
+    .btn-save {
+      flex: 2;
+      border: none;
+      border-radius: 14px;
+      background: #2e7d32;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 15px;
+      cursor: pointer;
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e291b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast">저장되었습니다</div>
+
+  <div class="header">
+    <div class="title">🥒 스마트팜 수확량</div>
+    <div class="total-badge" id="totalBadge">합계 0박스</div>
+  </div>
+
+  <div class="date-bar">
+    <button class="date-btn" onclick="shiftDate(-1)">‹</button>
+    <input type="date" class="date-input" id="datePicker" onchange="loadData()">
+    <button class="date-btn" onclick="shiftDate(1)">›</button>
+  </div>
+
+  <div class="grid" id="houseGrid"></div>
+
+  <div class="note-box">
+    <div class="note-label">오늘 비고 (특이사항)</div>
+    <div class="note-row">
+      <input type="text" class="note-input" id="noteInput" placeholder="예: 특품 위주, 내일 방제">
+      <button class="note-save" id="noteSaveBtn" onclick="onSaveNote()">저장</button>
+    </div>
+  </div>
+
+  <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+    📊 구글 시트 전체 보기 ↗
+  </a>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle">1동 수확량</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="box-input-wrap">
+        <input type="number" inputmode="numeric" min="0" class="box-input" id="boxInput" placeholder="0">
+        <span class="unit">박스</span>
+      </div>
+      <div class="quick-row">
+        <button class="quick-btn" onclick="addBoxes(-5)">-5</button>
+        <button class="quick-btn" onclick="addBoxes(-1)">-1</button>
+        <button class="quick-btn" onclick="addBoxes(1)">+1</button>
+        <button class="quick-btn" onclick="addBoxes(5)">+5</button>
+        <button class="quick-btn" onclick="addBoxes(10)">+10</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-clear" onclick="submitHouse(true)">지우기</button>
+        <button class="btn-save" id="saveBtn" onclick="submitHouse(false)">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var API_URL = 'https://script.google.com/macros/s/AKfycbzw5D2Ekc-7Ai6jLlq_dOwsdO8PJqdK729cQwSTda3w663R538nbMQONCTjU1DP2-eYbQ/exec';
+    var currentData = { date: '', houses: [null, null, null, null, null, null], total: 0, note: '' };
+    var activeHouse = 1;
+
+    function getLocalToday() {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      return y + '-' + m + '-' + day;
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function() { t.classList.remove('show'); }, 1800);
+    }
+
+    async function callApi(params) {
+      var qs = new URLSearchParams(params);
+      qs.set('_t', String(Date.now()));
+      var res = await fetch(API_URL + '?' + qs.toString(), {
+        method: 'GET',
+        credentials: 'omit',
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var json = await res.json();
+      if (!json.ok) throw new Error(json.error || '요청 실패');
+      return json.data;
+    }
+
+    function render() {
+      document.getElementById('totalBadge').textContent = '합계 ' + currentData.total + '박스';
+      document.getElementById('noteInput').value = currentData.note || '';
+
+      var grid = document.getElementById('houseGrid');
+      grid.innerHTML = '';
+      for (var i = 1; i <= 6; i++) {
+        var val = currentData.houses[i - 1];
+        var filled = val !== null && val !== undefined;
+        var card = document.createElement('div');
+        card.className = 'house-card' + (filled ? ' filled' : '');
+        card.onclick = (function(num) { return function() { openModal(num); }; })(i);
+        card.innerHTML =
+          '<div class="house-icon">' + (filled ? '✅' : '🏡') + '</div>' +
+          '<div class="house-name">' + i + '동</div>' +
+          '<div class="house-val' + (filled ? '' : ' empty') + '">' +
+            (filled ? (val + ' 박스') : '눌러서 입력') +
+          '</div>';
+        grid.appendChild(card);
+      }
+    }
+
+    async function loadData() {
+      var dateStr = document.getElementById('datePicker').value || getLocalToday();
+      try {
+        currentData = await callApi({ action: 'get', date: dateStr });
+        render();
+      } catch (err) {
+        showToast('불러오기 실패: ' + err.message);
+      }
+    }
+
+    function shiftDate(delta) {
+      var picker = document.getElementById('datePicker');
+      var parts = (picker.value || getLocalToday()).split('-');
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      d.setDate(d.getDate() + delta);
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      picker.value = y + '-' + m + '-' + day;
+      loadData();
+    }
+
+    function openModal(houseNum) {
+      activeHouse = houseNum;
+      document.getElementById('modalTitle').textContent = houseNum + '동 수확량 입력';
+      var val = currentData.houses[houseNum - 1];
+      var input = document.getElementById('boxInput');
+      input.value = (val !== null && val !== undefined) ? val : '';
+      document.getElementById('modalBackdrop').classList.add('open');
+      setTimeout(function() { input.focus(); }, 100);
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    }
+
+    function addBoxes(delta) {
+      var input = document.getElementById('boxInput');
+      var cur = Number(input.value || 0);
+      input.value = Math.max(0, cur + delta);
+    }
+
+    async function submitHouse(isClear) {
+      var dateStr = document.getElementById('datePicker').value || getLocalToday();
+      var val = isClear ? '' : document.getElementById('boxInput').value;
+      if (!isClear && val === '') val = '0';
+
+      var btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      try {
+        currentData = await callApi({
+          action: 'save',
+          date: dateStr,
+          house: String(activeHouse),
+          boxes: String(val)
+        });
+        render();
+        closeModal();
+        showToast(activeHouse + '동 ' + (isClear ? '지움' : val + '박스 저장!'));
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+      }
+    }
+
+    async function onSaveNote() {
+      var dateStr = document.getElementById('datePicker').value || getLocalToday();
+      var note = document.getElementById('noteInput').value;
+      var btn = document.getElementById('noteSaveBtn');
+      btn.disabled = true;
+      try {
+        currentData = await callApi({ action: 'note', date: dateStr, note: note });
+        render();
+        showToast('비고 저장 완료!');
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('datePicker').value = getLocalToday();
+    render();
+    loadData();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
