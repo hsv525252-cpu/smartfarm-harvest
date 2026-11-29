@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#2e7d32">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="수확량 입력">
+  <meta name="apple-mobile-web-app-title" content="스마트팜 오이">
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>스마트팜 1~6동 수확량 입력</title>
+  <title>스마트팜 오이 관리 — 수확·환경·생육·방제·손익·작업</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -494,14 +494,166 @@
       padding: 15px;
       cursor: pointer;
     }
+    /* ============== v3: 7탭 확장 ============== */
+    .tabbar {
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 5px;
+    }
+    .tabbar::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      border-radius: 999px;
+      letter-spacing: -0.3px;
+    }
+    .f-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .f-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+    .f-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+    .f-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .f-field span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8a9a86;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .in-input[readonly] { background: #eef3eb; color: #2e7d32; }
+    .txt-input {
+      width: 100%;
+      border: 1.5px solid #dce5d8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+      background: #fbfdfa;
+      min-width: 0;
+    }
+    .txt-input:focus { border-color: #4caf50; background: #fff; }
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      background: #e6ede3;
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #55704f;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: #fff; color: #1b5e20; box-shadow: 0 1px 5px rgba(0,0,0,0.10); }
+    .sum-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sum-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 11px 6px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .sum-label { font-size: 11px; font-weight: 700; color: #8a9a86; margin-bottom: 4px; }
+    .sum-value { font-size: 15.5px; font-weight: 800; color: #1b5e20; letter-spacing: -0.5px; }
+    .sum-value.minus { color: #c62828; }
+    .list-item {
+      background: #fff;
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .list-main { flex: 1; min-width: 0; }
+    .list-title { font-size: 13.5px; font-weight: 800; color: #26331f; line-height: 1.35; }
+    .list-sub { font-size: 12px; color: #7b8a77; margin-top: 3px; line-height: 1.45; font-weight: 600; }
+    .list-actions { display: flex; flex-direction: column; gap: 5px; }
+    .mini-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn.toggle { background: #e8f5e9; color: #2e7d32; }
+    .mini-btn.del { background: #fdecec; color: #c62828; }
+    .dday {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      margin-left: 4px;
+    }
+    .dday.due { background: #fff3e0; color: #e65100; }
+    .dday.over { background: #ffebee; color: #c62828; }
+    .warn-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffebee;
+      color: #c62828;
+      margin-top: 6px;
+    }
+    .ok-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      margin-top: 6px;
+    }
+    .empty-hint {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #98a595;
+      text-align: center;
+      padding: 12px 4px;
+    }
   </style>
 </head>
 <body>
   <div class="toast" id="toast">저장되었습니다</div>
 
   <div class="tabbar">
-    <button class="tab active" id="tabBtnHarvest" onclick="switchTab('harvest')">🥒 수확량</button>
-    <button class="tab" id="tabBtnFert" onclick="switchTab('fert')">💧 급액·배액</button>
+    <button class="tab active" data-tab="harvest" onclick="switchTab('harvest')">🥒 수확</button>
+    <button class="tab" data-tab="fert" onclick="switchTab('fert')">💧 급배액</button>
+    <button class="tab" data-tab="env" onclick="switchTab('env')">🌡️ 환경</button>
+    <button class="tab" data-tab="growth" onclick="switchTab('growth')">📏 생육</button>
+    <button class="tab" data-tab="pest" onclick="switchTab('pest')">🛡️ 방제</button>
+    <button class="tab" data-tab="fin" onclick="switchTab('fin')">💰 손익</button>
+    <button class="tab" data-tab="work" onclick="switchTab('work')">✅ 작업</button>
   </div>
 
   <div id="viewHarvest">
@@ -606,6 +758,392 @@
     </a>
   </div>
 
+  <div id="viewEnv" style="display:none">
+    <div class="header">
+      <div class="title">🌡️ 환경·난방</div>
+      <div class="total-badge" id="envHouseBadge" style="background:#00695c">1동</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftEnvDate(-1)">‹</button>
+      <input type="date" class="date-input" id="envDate" onchange="loadEnv()">
+      <button class="date-btn" onclick="shiftEnvDate(1)">›</button>
+    </div>
+
+    <div class="sec-label">동 선택 (전체 = 오늘 기록 평균)</div>
+    <div class="chip-row" id="envHouseChips">
+      <button class="chip" data-house="전체" onclick="selectEnvHouse('전체')">전체</button>
+      <button class="chip" data-house="1" onclick="selectEnvHouse('1')">1동</button>
+      <button class="chip" data-house="2" onclick="selectEnvHouse('2')">2동</button>
+      <button class="chip" data-house="3" onclick="selectEnvHouse('3')">3동</button>
+      <button class="chip" data-house="4" onclick="selectEnvHouse('4')">4동</button>
+      <button class="chip" data-house="5" onclick="selectEnvHouse('5')">5동</button>
+      <button class="chip" data-house="6" onclick="selectEnvHouse('6')">6동</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌡️ 온습도 · VPD <span class="sub" id="envFillHint">미입력</span></div>
+      <div class="f-grid">
+        <div class="f-field"><span>주간온도 ℃</span><input type="text" inputmode="decimal" class="in-input" id="envDayTemp" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>야간온도 ℃</span><input type="text" inputmode="decimal" class="in-input" id="envNightTemp" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>DIF ℃</span><input type="text" class="in-input" id="envDif" readonly placeholder="—"></div>
+      </div>
+      <div class="f-grid">
+        <div class="f-field"><span>주간습도 %</span><input type="text" inputmode="decimal" class="in-input" id="envDayHum" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>야간습도 %</span><input type="text" inputmode="decimal" class="in-input" id="envNightHum" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>VPD kPa</span><input type="text" inputmode="decimal" class="in-input" id="envVpd" placeholder="자동" oninput="onEnvVpdManual()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌱 환경 · 🔥 난방</div>
+      <div class="f-grid">
+        <div class="f-field"><span>CO2 ppm</span><input type="text" inputmode="numeric" class="in-input" id="envCo2" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>일사량</span><input type="text" inputmode="decimal" class="in-input" id="envSolar" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>배지함수율 %</span><input type="text" inputmode="decimal" class="in-input" id="envSubWc" placeholder="0" oninput="onEnvInput()"></div>
+      </div>
+      <div class="f-grid">
+        <div class="f-field"><span>배지EC dS/m</span><input type="text" inputmode="decimal" class="in-input" id="envSubEc" placeholder="0.0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>보일러 h</span><input type="text" inputmode="decimal" class="in-input" id="envBoiler" placeholder="0" oninput="onEnvInput()"></div>
+        <div class="f-field"><span>등유 L</span><input type="text" inputmode="decimal" class="in-input" id="envKerosene" placeholder="0" oninput="onEnvInput()"></div>
+      </div>
+      <div class="note-row" style="margin-top:6px">
+        <input type="text" class="note-input" id="envNote" placeholder="비고 (선택) 예: 밤사이 보일러 2회 가동, 커튼 17시 닫음">
+      </div>
+    </div>
+
+    <div class="diag-card" id="envDiagCard">
+      <div class="diag-head">
+        <div class="diag-title">🩺 오이 컨설턴트 진단</div>
+        <div class="diag-badge" id="envDiagOverall">—</div>
+      </div>
+      <div id="envDiagItems"></div>
+    </div>
+
+    <div class="fert-actions">
+      <button class="fert-clear-btn" onclick="clearEnv()">지우기</button>
+      <button class="fert-save-btn" id="envSaveBtn" style="background:#00695c" onclick="saveEnv()">저장하기</button>
+    </div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「환경난방」 탭 보기 ↗
+    </a>
+  </div>
+
+  <div id="viewGrowth" style="display:none">
+    <div class="header">
+      <div class="title">📏 생육조사</div>
+      <div class="total-badge" id="growthHouseBadge" style="background:#6a1b9a">1동</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftGrowthDate(-1)">‹</button>
+      <input type="date" class="date-input" id="growthDate" onchange="loadGrowth()">
+      <button class="date-btn" onclick="shiftGrowthDate(1)">›</button>
+    </div>
+
+    <div class="sec-label">표본 동</div>
+    <div class="chip-row" id="growthHouseChips">
+      <button class="chip" data-house="1" onclick="selectGrowthHouse('1')">1동</button>
+      <button class="chip" data-house="3" onclick="selectGrowthHouse('3')">3동</button>
+      <button class="chip" data-house="6" onclick="selectGrowthHouse('6')">6동</button>
+      <button class="chip" data-house="전체" onclick="selectGrowthHouse('전체')">전체</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📏 생육 수치</div>
+      <div class="f-grid">
+        <div class="f-field"><span>주간 신장량 cm</span><input type="text" inputmode="decimal" class="in-input" id="grStem" placeholder="0" oninput="onGrowthInput()"></div>
+        <div class="f-field"><span>엽수</span><input type="text" inputmode="decimal" class="in-input" id="grLeaves" placeholder="0" oninput="onGrowthInput()"></div>
+        <div class="f-field"><span>경경 mm</span><input type="text" inputmode="decimal" class="in-input" id="grStemDia" placeholder="0.0" oninput="onGrowthInput()"></div>
+      </div>
+      <div class="f-grid">
+        <div class="f-field"><span>마디길이 cm</span><input type="text" inputmode="decimal" class="in-input" id="grInternode" placeholder="0.0" oninput="onGrowthInput()"></div>
+        <div class="f-field"><span>개화위치 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFlowerPos" placeholder="0" oninput="onGrowthInput()"></div>
+        <div class="f-field"><span>착과수</span><input type="text" inputmode="decimal" class="in-input" id="grFruitSet" placeholder="0" oninput="onGrowthInput()"></div>
+      </div>
+      <div class="f-grid c2">
+        <div class="f-field"><span>초장 cm</span><input type="text" inputmode="decimal" class="in-input" id="grPlantH" placeholder="0" oninput="onGrowthInput()"></div>
+        <div class="f-field"><span>비고</span><input type="text" class="txt-input" id="grNote" placeholder="예: 3동 하위엽 황화"></div>
+      </div>
+    </div>
+
+    <div class="diag-card" id="growthDiagCard">
+      <div class="diag-head">
+        <div class="diag-title">🩺 영양 vs 생식생장 진단</div>
+        <div class="diag-badge" id="growthDiagOverall">—</div>
+      </div>
+      <div id="growthDiagItems"></div>
+    </div>
+
+    <div class="fert-actions">
+      <button class="fert-clear-btn" onclick="clearGrowth()">지우기</button>
+      <button class="fert-save-btn" id="growthSaveBtn" style="background:#6a1b9a" onclick="saveGrowth()">저장하기</button>
+    </div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「생육조사」 탭 보기 ↗
+    </a>
+  </div>
+
+  <div id="viewPest" style="display:none">
+    <div class="header">
+      <div class="title">🛡️ 병해충·방제</div>
+      <div class="total-badge" id="pestCountBadge" style="background:#bf360c">이력 0건</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftPestDate(-1)">‹</button>
+      <input type="date" class="date-input" id="pestDate" onchange="onPestInput()">
+      <button class="date-btn" onclick="shiftPestDate(1)">›</button>
+    </div>
+
+    <div class="sec-label">대상 동 (여러 개 선택 가능)</div>
+    <div class="chip-row" id="pestTargetChips">
+      <button class="chip" data-target="전체" onclick="togglePestTarget('전체')">전체</button>
+      <button class="chip" data-target="1" onclick="togglePestTarget('1')">1동</button>
+      <button class="chip" data-target="2" onclick="togglePestTarget('2')">2동</button>
+      <button class="chip" data-target="3" onclick="togglePestTarget('3')">3동</button>
+      <button class="chip" data-target="4" onclick="togglePestTarget('4')">4동</button>
+      <button class="chip" data-target="5" onclick="togglePestTarget('5')">5동</button>
+      <button class="chip" data-target="6" onclick="togglePestTarget('6')">6동</button>
+    </div>
+
+    <div class="sec-label">병해충</div>
+    <div class="chip-row" id="pestPestChips">
+      <button class="chip" data-pest="노균병" onclick="selectPestPest('노균병')">노균병</button>
+      <button class="chip" data-pest="흰가루병" onclick="selectPestPest('흰가루병')">흰가루병</button>
+      <button class="chip" data-pest="총채벌레" onclick="selectPestPest('총채벌레')">총채벌레</button>
+      <button class="chip" data-pest="응애" onclick="selectPestPest('응애')">응애</button>
+      <button class="chip" data-pest="진딧물" onclick="selectPestPest('진딧물')">진딧물</button>
+      <button class="chip" data-pest="잿빛곰팡이" onclick="selectPestPest('잿빛곰팡이')">잿빛곰팡이</button>
+      <button class="chip" data-pest="예방" onclick="selectPestPest('예방')">예방</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 약제 정보</div>
+      <div class="f-grid c2">
+        <div class="f-field"><span>약제명</span><input type="text" class="txt-input" id="pestChemical" placeholder="예: 만코제브 수화제" oninput="onPestInput()"></div>
+        <div class="f-field"><span>작용기작</span><input type="text" class="txt-input" id="pestMoi" placeholder="예: M3" oninput="onPestInput()"></div>
+      </div>
+      <div class="chip-row" style="margin-bottom:10px">
+        <button class="chip stage" onclick="setPestMoi('M3')">M3 만코제브</button>
+        <button class="chip stage" onclick="setPestMoi('11')">11 스트로빌루린</button>
+        <button class="chip stage" onclick="setPestMoi('3')">3 트리아졸</button>
+        <button class="chip stage" onclick="setPestMoi('28')">28 디아마이드</button>
+        <button class="chip stage" onclick="setPestMoi('4A')">4A 네오니코티노이드</button>
+        <button class="chip stage" onclick="setPestMoi('6')">6 아바멕틴</button>
+      </div>
+      <div class="f-grid">
+        <div class="f-field"><span>희석배수</span><input type="text" inputmode="numeric" class="in-input" id="pestDilution" placeholder="1000" oninput="onPestInput()"></div>
+        <div class="f-field"><span>살포량 L</span><input type="text" inputmode="decimal" class="in-input" id="pestVolume" placeholder="0" oninput="onPestInput()"></div>
+        <div class="f-field"><span>수확제한일</span><input type="text" inputmode="numeric" class="in-input" id="pestPhi" placeholder="일" oninput="onPestInput()"></div>
+      </div>
+      <div id="pestHarvestBadge"></div>
+      <div class="note-row" style="margin-top:10px">
+        <input type="text" class="note-input" id="pestNote" placeholder="비고 (선택) 예: 하위엽 집중, 오후 4시 살포">
+      </div>
+    </div>
+
+    <div class="diag-card" id="pestDiagCard">
+      <div class="diag-head">
+        <div class="diag-title">🩺 교호살포 · PLS 점검</div>
+        <div class="diag-badge" id="pestDiagOverall">—</div>
+      </div>
+      <div id="pestDiagItems"></div>
+    </div>
+
+    <div class="fert-actions">
+      <button class="fert-save-btn" id="pestSaveBtn" style="background:#bf360c" onclick="savePest()">방제 이력 추가</button>
+    </div>
+
+    <div class="sec-label">최근 방제 이력</div>
+    <div id="pestListBox"><div class="empty-hint">이력을 불러오는 중…</div></div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「방제이력」 탭 보기 ↗
+    </a>
+  </div>
+
+  <div id="viewFin" style="display:none">
+    <div class="header">
+      <div class="title">💰 출하·매출·손익</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftFinMonth(-1)">‹</button>
+      <input type="month" class="date-input" id="finMonth" onchange="loadFin()">
+      <button class="date-btn" onclick="shiftFinMonth(1)">›</button>
+    </div>
+
+    <div class="sum-row">
+      <div class="sum-card">
+        <div class="sum-label">총 매출</div>
+        <div class="sum-value" id="finRev">0원</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">총 지출</div>
+        <div class="sum-value minus" id="finExp">0원</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">순수익</div>
+        <div class="sum-value" id="finNet">0원</div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="finModeOutBtn" onclick="setFinMode('out')">📦 출하 매출 등록</button>
+      <button class="mode-btn" id="finModeCostBtn" onclick="setFinMode('cost')">🧾 지출 등록</button>
+    </div>
+
+    <div id="finOutBox">
+      <div class="sec-label">출하처</div>
+      <div class="chip-row" id="finOutletChips">
+        <button class="chip" data-outlet="대전오정" onclick="selectFinOutlet('대전오정')">대전오정</button>
+        <button class="chip" data-outlet="대전노은" onclick="selectFinOutlet('대전노은')">대전노은</button>
+        <button class="chip" data-outlet="익산" onclick="selectFinOutlet('익산')">익산</button>
+        <button class="chip" data-outlet="전주" onclick="selectFinOutlet('전주')">전주</button>
+        <button class="chip" data-outlet="군산원협" onclick="selectFinOutlet('군산원협')">군산원협</button>
+        <button class="chip" data-outlet="기타" onclick="selectFinOutlet('기타')">기타</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📦 박스 수량 · 단가</div>
+        <div class="f-grid">
+          <div class="f-field"><span>특 (박스)</span><input type="text" inputmode="numeric" class="in-input" id="finOutSpecial" placeholder="0" oninput="onFinInput()"></div>
+          <div class="f-field"><span>상 (박스)</span><input type="text" inputmode="numeric" class="in-input" id="finOutHigh" placeholder="0" oninput="onFinInput()"></div>
+          <div class="f-field"><span>보통 (박스)</span><input type="text" inputmode="numeric" class="in-input" id="finOutNormal" placeholder="0" oninput="onFinInput()"></div>
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>박스 단가 (원)</span><input type="text" inputmode="numeric" class="in-input" id="finOutPrice" placeholder="0" oninput="onFinInput()"></div>
+          <div class="f-field"><span>예상 매출</span><input type="text" class="in-input" id="finPreview" readonly placeholder="0원"></div>
+        </div>
+        <div class="note-row" style="margin-top:8px">
+          <input type="text" class="note-input" id="finOutMemo" placeholder="메모 (선택) 예: 12kg 특품 위주">
+        </div>
+      </div>
+      <div class="fert-actions">
+        <button class="fert-save-btn" id="finOutSaveBtn" style="background:#1b5e20" onclick="saveFin('out')">매출 등록</button>
+      </div>
+    </div>
+
+    <div id="finCostBox" style="display:none">
+      <div class="sec-label">지출 항목</div>
+      <div class="chip-row" id="finCostChips">
+        <button class="chip" data-cost="등유" onclick="selectFinCost('등유')">등유</button>
+        <button class="chip" data-cost="양액/비료" onclick="selectFinCost('양액/비료')">양액/비료</button>
+        <button class="chip" data-cost="농약" onclick="selectFinCost('농약')">농약</button>
+        <button class="chip" data-cost="인건비" onclick="selectFinCost('인건비')">인건비</button>
+        <button class="chip" data-cost="자재" onclick="selectFinCost('자재')">자재</button>
+        <button class="chip" data-cost="기타" onclick="selectFinCost('기타')">기타</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🧾 지출 금액</div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>금액 (원)</span><input type="text" inputmode="numeric" class="in-input" id="finCostAmount" placeholder="0" oninput="onFinInput()"></div>
+          <div class="f-field"><span>메모</span><input type="text" class="txt-input" id="finCostMemo" placeholder="예: 등유 200L">
+        </div>
+      </div>
+      <div class="fert-actions">
+        <button class="fert-save-btn" id="finCostSaveBtn" style="background:#c62828" onclick="saveFin('cost')">지출 등록</button>
+      </div>
+    </div>
+
+    <div class="sec-label" id="finListLabel">이번 달 내역</div>
+    <div id="finListBox"><div class="empty-hint">내역을 불러오는 중…</div></div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「출하손익」 탭 보기 ↗
+    </a>
+  </div>
+
+  <div id="viewWork" style="display:none">
+    <div class="header">
+      <div class="title">✅ 작업·설비</div>
+      <div class="total-badge" id="workBadge" style="background:#37474f">오늘 작업 0건</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftWorkDate(-1)">‹</button>
+      <input type="date" class="date-input" id="workDate" onchange="loadWork()">
+      <button class="date-btn" onclick="shiftWorkDate(1)">›</button>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="workModeTaskBtn" onclick="setWorkMode('task')">📝 오늘 작업</button>
+      <button class="mode-btn" id="workModeCheckBtn" onclick="setWorkMode('check')">🔧 설비 점검</button>
+    </div>
+
+    <div id="workTaskBox">
+      <div class="sec-label">대상 동 (여러 개 선택)</div>
+      <div class="chip-row" id="workHouseChips">
+        <button class="chip" data-house="1" onclick="toggleWorkHouse('1')">1동</button>
+        <button class="chip" data-house="2" onclick="toggleWorkHouse('2')">2동</button>
+        <button class="chip" data-house="3" onclick="toggleWorkHouse('3')">3동</button>
+        <button class="chip" data-house="4" onclick="toggleWorkHouse('4')">4동</button>
+        <button class="chip" data-house="5" onclick="toggleWorkHouse('5')">5동</button>
+        <button class="chip" data-house="6" onclick="toggleWorkHouse('6')">6동</button>
+      </div>
+      <div class="sec-label">빠른 태그</div>
+      <div class="chip-row" id="workTagChips">
+        <button class="chip stage" data-tag="유인" onclick="selectWorkTag('유인')">유인</button>
+        <button class="chip stage" data-tag="적엽" onclick="selectWorkTag('적엽')">적엽</button>
+        <button class="chip stage" data-tag="적심" onclick="selectWorkTag('적심')">적심</button>
+        <button class="chip stage" data-tag="수확" onclick="selectWorkTag('수확')">수확</button>
+        <button class="chip stage" data-tag="관주" onclick="selectWorkTag('관주')">관주</button>
+        <button class="chip stage" data-tag="청소" onclick="selectWorkTag('청소')">청소</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📝 작업 내용</div>
+        <div class="note-row" style="margin-bottom:8px">
+          <input type="text" class="note-input" id="workContent" placeholder="내용 (예: 유인 + 측지 정리)">
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>투입 인원</span><input type="text" inputmode="numeric" class="in-input" id="workPeople" placeholder="명"></div>
+          <div class="f-field"><span>시간 h</span><input type="text" inputmode="decimal" class="in-input" id="workHours" placeholder="h"></div>
+        </div>
+        <div class="note-row" style="margin-top:8px">
+          <input type="text" class="note-input" id="workNote" placeholder="비고 (선택)">
+        </div>
+      </div>
+      <div class="fert-actions">
+        <button class="fert-save-btn" id="workSaveBtn" style="background:#37474f" onclick="saveWork('task')">작업 추가</button>
+      </div>
+    </div>
+
+    <div id="workCheckBox" style="display:none">
+      <div class="sec-label">점검 항목</div>
+      <div class="chip-row" id="workCheckChips">
+        <button class="chip" data-check="EC/pH 센서 교정" onclick="selectWorkCheck('EC/pH 센서 교정')">EC/pH 센서 교정</button>
+        <button class="chip" data-check="등유 잔량" onclick="selectWorkCheck('등유 잔량')">등유 잔량</button>
+        <button class="chip" data-check="점적핀/필터 세척" onclick="selectWorkCheck('점적핀/필터 세척')">점적핀/필터 세척</button>
+        <button class="chip" data-check="보온커튼/차광막" onclick="selectWorkCheck('보온커튼/차광막')">보온커튼/차광막</button>
+      </div>
+      <div class="card">
+        <div class="card-title">🔧 점검 내용</div>
+        <div class="note-row" style="margin-bottom:8px">
+          <input type="text" class="note-input" id="workCheckContent" placeholder="내용 (선택, 비우면 항목명으로 저장)">
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>다음 점검일</span><input type="date" class="txt-input" id="workCheckNext" placeholder="YYYY-MM-DD"></div>
+          <div class="f-field"><span>비고</span><input type="text" class="txt-input" id="workCheckNote" placeholder="예: 등유 600L 남음"></div>
+        </div>
+      </div>
+      <div class="fert-actions">
+        <button class="fert-save-btn" id="workCheckSaveBtn" style="background:#f57f17" onclick="saveWork('check')">점검 기록</button>
+      </div>
+    </div>
+
+    <div class="sec-label" id="workTaskLabel">오늘 작업</div>
+    <div id="workTaskList"><div class="empty-hint">작업을 불러오는 중…</div></div>
+
+    <div class="sec-label">최근 설비 점검 · 다음 점검일</div>
+    <div id="workCheckList"><div class="empty-hint">점검 기록을 불러오는 중…</div></div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「작업설비」 탭 보기 ↗
+    </a>
+  </div>
+
   <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
     <div class="modal">
       <div class="modal-top">
@@ -666,18 +1204,36 @@
 
     /* ================= 탭 전환 ================= */
     var activeTab = 'harvest';
+    var TAB_VIEWS = { harvest: 'viewHarvest', fert: 'viewFert', env: 'viewEnv', growth: 'viewGrowth', pest: 'viewPest', fin: 'viewFin', work: 'viewWork' };
 
     function switchTab(tab) {
       activeTab = tab;
-      document.getElementById('viewHarvest').style.display = (tab === 'harvest') ? 'block' : 'none';
-      document.getElementById('viewFert').style.display = (tab === 'fert') ? 'block' : 'none';
-      document.getElementById('tabBtnHarvest').classList.toggle('active', tab === 'harvest');
-      document.getElementById('tabBtnFert').classList.toggle('active', tab === 'fert');
+      for (var k in TAB_VIEWS) {
+        var el = document.getElementById(TAB_VIEWS[k]);
+        if (el) el.style.display = (k === tab) ? 'block' : 'none';
+      }
+      var btns = document.querySelectorAll('.tab');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+      }
       if (tab === 'fert') {
-        if (!document.getElementById('fertDate').value) {
-          document.getElementById('fertDate').value = getLocalToday();
-        }
+        if (!document.getElementById('fertDate').value) document.getElementById('fertDate').value = getLocalToday();
         loadFert();
+      } else if (tab === 'env') {
+        if (!document.getElementById('envDate').value) document.getElementById('envDate').value = getLocalToday();
+        loadEnv();
+      } else if (tab === 'growth') {
+        if (!document.getElementById('growthDate').value) document.getElementById('growthDate').value = getLocalToday();
+        loadGrowth();
+      } else if (tab === 'pest') {
+        if (!document.getElementById('pestDate').value) document.getElementById('pestDate').value = getLocalToday();
+        loadPest();
+      } else if (tab === 'fin') {
+        if (!document.getElementById('finMonth').value) document.getElementById('finMonth').value = getLocalToday().slice(0, 7);
+        loadFin();
+      } else if (tab === 'work') {
+        if (!document.getElementById('workDate').value) document.getElementById('workDate').value = getLocalToday();
+        loadWork();
       }
       window.scrollTo(0, 0);
     }
@@ -1145,6 +1701,1019 @@
       }
     }
 
+    /* ================= 공통 (v3) ================= */
+    function textVal(id) { return document.getElementById(id).value; }
+    function numVal(id) { return numOrNull(document.getElementById(id).value); }
+    function setVal(id, v) { document.getElementById(id).value = (v === null || v === undefined) ? '' : v; }
+    function fmtWon(n) { return (Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+    function parseDateStr(s) { var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+    function dayDiff(a, b) { return Math.round((parseDateStr(a) - parseDateStr(b)) / 86400000); }
+    function shiftPicker(id, delta, loader) {
+      var picker = document.getElementById(id);
+      var parts = (picker.value || getLocalToday()).split('-');
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      d.setDate(d.getDate() + delta);
+      picker.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      loader();
+    }
+    function diagBuilder() {
+      var items = [];
+      var level = 'good';
+      return {
+        add: function (lv, label, text) {
+          items.push({ level: lv, label: label, text: text });
+          if (lv === 'bad') level = 'bad';
+          else if (lv === 'warn' && level !== 'bad') level = 'warn';
+        },
+        has: function () { return items.length > 0; },
+        result: function () { return { level: items.length ? level : 'none', items: items }; }
+      };
+    }
+    function renderDiagBox(cardId, overallId, itemsId, result) {
+      var card = document.getElementById(cardId);
+      if (card) card.className = 'diag-card ' + result.level;
+      var badge = document.getElementById(overallId);
+      var map = { good: '🟢 양호', warn: '🟡 주의', bad: '🔴 조치 필요', none: '⚪ 입력 대기' };
+      if (badge) {
+        badge.className = 'diag-badge ' + result.level;
+        badge.textContent = map[result.level];
+      }
+      var html = '';
+      for (var i = 0; i < result.items.length; i++) {
+        var it = result.items[i];
+        html += '<div class="diag-item ' + it.level + '">' +
+          '<div class="diag-item-label">' + it.label + '</div>' +
+          '<div class="diag-item-text">' + it.text + '</div>' +
+          '</div>';
+      }
+      document.getElementById(itemsId).innerHTML = html;
+    }
+    function adviceText(result) {
+      var s = result.items.map(function (it) { return it.label + ': ' + it.text; }).join(' / ');
+      return s.length > 900 ? s.slice(0, 897) + '...' : s;
+    }
+    function calcVpd(t, rh) {
+      if (t === null || rh === null) return null;
+      var svp = 0.6108 * Math.exp(17.27 * t / (t + 237.3));
+      return svp * (1 - rh / 100);
+    }
+
+    /* ================= 🌡️ 환경·난방 ================= */
+    var ENV_HOUSES = ['1', '2', '3', '4', '5', '6'];
+    var envState = { date: '', house: '1', records: [], vpdAuto: true, last: null };
+
+    function envFindRec(h) {
+      for (var i = 0; i < envState.records.length; i++) {
+        if (String(envState.records[i].house) === String(h)) return envState.records[i];
+      }
+      return null;
+    }
+    function envAverage() {
+      var fields = ['day_temp', 'night_temp', 'day_hum', 'night_hum', 'vpd', 'co2', 'solar', 'sub_wc', 'sub_ec', 'boiler_h', 'kerosene_l'];
+      var avg = {};
+      for (var f = 0; f < fields.length; f++) {
+        var k = fields[f];
+        var sum = 0, n = 0;
+        for (var i = 0; i < envState.records.length; i++) {
+          var v = envState.records[i][k];
+          if (v !== null && v !== undefined) { sum += Number(v); n++; }
+        }
+        avg[k] = n ? sum / n : null;
+      }
+      return avg;
+    }
+    function renderEnvChips() {
+      var chips = document.querySelectorAll('#envHouseChips .chip');
+      for (var i = 0; i < chips.length; i++) {
+        var h = chips[i].getAttribute('data-house');
+        chips[i].classList.toggle('active', h === envState.house);
+        var has = (h !== '전체') && envFindRec(h);
+        chips[i].textContent = (h === '전체' ? '전체' : h + '동') + (has ? ' ✅' : '');
+      }
+      document.getElementById('envHouseBadge').textContent = (envState.house === '전체') ? '전체 평균' : envState.house + '동';
+      document.getElementById('envSaveBtn').disabled = (envState.house === '전체');
+    }
+    function setEnvInputs(rec) {
+      rec = rec || {};
+      setVal('envDayTemp', rec.day_temp); setVal('envNightTemp', rec.night_temp);
+      setVal('envDayHum', rec.day_hum); setVal('envNightHum', rec.night_hum);
+      setVal('envVpd', rec.vpd); setVal('envCo2', rec.co2); setVal('envSolar', rec.solar);
+      setVal('envSubWc', rec.sub_wc); setVal('envSubEc', rec.sub_ec);
+      setVal('envBoiler', rec.boiler_h); setVal('envKerosene', rec.kerosene_l);
+      setVal('envNote', rec.note || '');
+      envState.vpdAuto = true;
+      if (rec.vpd !== null && rec.vpd !== undefined && rec.day_temp !== null && rec.day_hum !== null) {
+        var auto = calcVpd(Number(rec.day_temp), Number(rec.day_hum));
+        if (auto !== null && Math.abs(auto - Number(rec.vpd)) > 0.05) envState.vpdAuto = false;
+      }
+    }
+    function readEnvInputs() {
+      return {
+        day_temp: numVal('envDayTemp'), night_temp: numVal('envNightTemp'),
+        day_hum: numVal('envDayHum'), night_hum: numVal('envNightHum'),
+        vpd: numVal('envVpd'), co2: numVal('envCo2'), solar: numVal('envSolar'),
+        sub_wc: numVal('envSubWc'), sub_ec: numVal('envSubEc'),
+        boiler_h: numVal('envBoiler'), kerosene_l: numVal('envKerosene')
+      };
+    }
+    function onEnvVpdManual() {
+      envState.vpdAuto = (String(textVal('envVpd')).trim() === '');
+      onEnvInput();
+    }
+    function onEnvInput() {
+      var v = readEnvInputs();
+      if (envState.vpdAuto && v.day_temp !== null && v.day_hum !== null) {
+        v.vpd = Math.round(calcVpd(v.day_temp, v.day_hum) * 100) / 100;
+        document.getElementById('envVpd').value = fmt2(v.vpd);
+      }
+      document.getElementById('envDif').value =
+        (v.day_temp !== null && v.night_temp !== null) ? fmt1(v.day_temp - v.night_temp) : '';
+      var result = envDiagnose(v);
+      renderDiagBox('envDiagCard', 'envDiagOverall', 'envDiagItems', result);
+      envState.last = result;
+    }
+    function envDiagnose(v) {
+      var b = diagBuilder();
+      var any = false;
+      for (var k in v) { if (v[k] !== null) { any = true; break; } }
+      if (!any) {
+        b.add('warn', '입력 대기', '주간·야간 온도와 습도를 넣으면 DIF와 VPD를 자동 계산해 진단합니다. 오이 기준 VPD 0.6~1.2 kPa, DIF 3~6℃, CO2 400~1000ppm, 배지 함수율 55~75%입니다.');
+        return b.result();
+      }
+
+      /* 1) DIF */
+      if (v.day_temp === null || v.night_temp === null) {
+        b.add('warn', '주야간 온도차(DIF) — 계산 대기', '주간·야간 온도를 모두 넣으면 DIF(주간−야간)를 계산합니다. 오이 적정 DIF는 3~6℃입니다.');
+      } else {
+        var dif = v.day_temp - v.night_temp;
+        var targetNight = Math.round((v.day_temp - 4) * 10) / 10;
+        if (dif < 0) {
+          b.add('bad', 'DIF ' + fmt1(dif) + '℃ — 야간이 더 높음', '야간 온도가 주간보다 ' + fmt1(Math.abs(dif)) + '℃ 높습니다. 야간 호흡 소모로 양분이 빠져나가 웃자람·착과 불량·과 비대 지연이 옵니다. 야간 최저온도를 주간보다 3~6℃ 낮게, 지금 기준이면 ' + targetNight + '℃ 부근으로 내려주세요.');
+        } else if (dif < 3) {
+          b.add('warn', 'DIF ' + fmt1(dif) + '℃ — 작음 (적정 3~6℃)', '주야간 차이가 작아 절간이 길어지고 웃자람이 오기 쉽습니다. 야간 온도를 ' + targetNight + '℃ 부근까지 낮춰 DIF 3~4℃를 확보하고, 야간 습도 85% 이하로 관리하세요.');
+        } else if (dif <= 6) {
+          b.add('good', 'DIF ' + fmt1(dif) + '℃ — 적정 (3~6℃)', '주간 ' + fmt1(v.day_temp) + '℃ / 야간 ' + fmt1(v.night_temp) + '℃로 신장과 양분 축적의 균형이 좋습니다. 이 패턴을 유지하세요.');
+        } else if (dif <= 8) {
+          b.add('warn', 'DIF ' + fmt1(dif) + '℃ — 다소 큼', '주야간 차이가 커서 신장이 눌리고 절간이 짧아질 수 있습니다. 야간 온도를 1~2℃ 올려 DIF 5~6℃로 맞춰보세요.');
+        } else {
+          b.add('bad', 'DIF ' + fmt1(dif) + '℃ — 과다', '주야간 차이가 ' + fmt1(dif) + '℃로 너무 큽니다. 야간 저온으로 생육 정지·냉해, 난방비 급증이 우려됩니다. 야간 최저 ' + targetNight + '℃ 이상을 확보하세요.');
+        }
+      }
+
+      /* 2) 야간온도 하한 */
+      if (v.night_temp !== null) {
+        if (v.night_temp < 12) {
+          b.add('bad', '야간온도 ' + fmt1(v.night_temp) + '℃ — 낮음', '오이는 야간 13~15℃가 생육 하한입니다. 12℃ 미만에서는 뿌리 활력과 착과가 떨어지고 냉해 잎이 생깁니다. 보일러 가동 시간을 늘리거나 보온커튼 닫는 시각을 앞당기세요.');
+        } else if (v.night_temp < 13) {
+          b.add('warn', '야간온도 ' + fmt1(v.night_temp) + '℃ — 하한 근접', '야간 13~15℃를 권장합니다. 12℃ 아래로 떨어지지 않게 새벽 최저온도를 확인하고 보일러 예열 시간을 30분 앞당겨 보세요.');
+        }
+      }
+
+      /* 3) VPD */
+      if (v.vpd === null) {
+        b.add('warn', 'VPD — 계산 대기', '주간 온도와 습도를 넣으면 VPD를 자동 계산합니다. 적정 0.6~1.2 kPa입니다.');
+      } else if (v.vpd < 0.4) {
+        b.add('bad', 'VPD ' + fmt2(v.vpd) + ' kPa — 매우 낮음 (결로·노균 위험)', '습도가 포화에 가까워 잎에 결로가 생기고 노균병·잿빛곰팡이 발생 조건이 됩니다. 환기와 난방을 함께 올려(난방+환기) VPD를 0.6 이상으로 끌어올리고, 잎마름 방지로 저녁 관수는 피하세요.');
+      } else if (v.vpd < 0.6) {
+        b.add('warn', 'VPD ' + fmt2(v.vpd) + ' kPa — 낮음 (적정 0.6~1.2)', '증산이 둔해 칼슘 이동이 줄고 잎 가장자리 마름·결로가 생기기 쉽습니다. 환기로 습도를 5~10% 낮추거나 야간 온도를 1℃ 올려 VPD를 0.7 부근으로 맞춰보세요.');
+      } else if (v.vpd <= 1.2) {
+        b.add('good', 'VPD ' + fmt2(v.vpd) + ' kPa — 적정 (0.6~1.2)', '증산과 수분 흡수가 균형을 이뤄 양분 이동이 원활합니다. 지금 환기·난방 조합을 유지하세요.');
+      } else if (v.vpd <= 1.5) {
+        b.add('warn', 'VPD ' + fmt2(v.vpd) + ' kPa — 다소 높음', '증산이 빨라져 잎이 처지고 오후 위조가 올 수 있습니다. 환기량을 줄이거나 안개분무·관수로 습도를 올려 1.2 이하로 낮춰 주세요.');
+      } else {
+        b.add('bad', 'VPD ' + fmt2(v.vpd) + ' kPa — 높음 (기공폐쇄·위조)', '기공이 닫혀 광합성과 양분 이동이 멈추고 잎 끝 마름·낙화가 옵니다. 즉시 습도를 올리고(환기 축소·분무) 관수 간격을 앞당기세요.');
+      }
+
+      /* 4) CO2 */
+      if (v.co2 !== null) {
+        if (v.co2 < 400) {
+          b.add('warn', 'CO2 ' + Math.round(v.co2) + 'ppm — 낮음', '대기 수준(400ppm) 아래입니다. 환기가 과하거나 작물이 다 소비한 상태입니다. 오전 환기 후 CO2 시비로 600~800ppm을 유지하면 광합성과 착과가 좋아집니다.');
+        } else if (v.co2 <= 1000) {
+          b.add('good', 'CO2 ' + Math.round(v.co2) + 'ppm — 적정 (400~1000)', '오이 광합성에 충분한 농도입니다. 오전 9~11시에 800ppm 부근이면 가장 효율적입니다.');
+        } else if (v.co2 <= 1200) {
+          b.add('warn', 'CO2 ' + Math.round(v.co2) + 'ppm — 다소 높음', '시비 중이라면 1000ppm 이하로 낮추고, 오후에는 환기로 내려주세요. 고농도가 오래 지속되면 기공이 닫힙니다.');
+        } else {
+          b.add('bad', 'CO2 ' + Math.round(v.co2) + 'ppm — 과다', '1200ppm 이상은 오이에 해롭고 환기 부족 신호입니다. 시비를 멈추고 환기하세요. 겨울철엔 환기와 난방을 함께 해 온도 하락을 막으세요.');
+        }
+      }
+
+      /* 5) 배지 함수율 */
+      if (v.sub_wc !== null) {
+        if (v.sub_wc < 45) {
+          b.add('bad', '배지함수율 ' + Math.round(v.sub_wc) + '% — 심한 건조', '뿌리 장해와 EC 급등이 이미 진행됐을 수 있습니다. 즉시 관수하고, 야간 함수율이 55% 아래로 떨어지지 않게 급액 횟수를 1~2회 늘리세요.');
+        } else if (v.sub_wc < 55) {
+          b.add('warn', '배지함수율 ' + Math.round(v.sub_wc) + '% — 낮음 (적정 55~75)', '배지가 마르면 EC가 올라 뿌리 흡수가 막힙니다. 1회 급액량을 10~20% 늘리거나 오후 급액을 1회 추가해 60~70%로 회복시키세요.');
+        } else if (v.sub_wc <= 75) {
+          b.add('good', '배지함수율 ' + Math.round(v.sub_wc) + '% — 적정 (55~75)', '근권 수분이 안정적입니다. 야간에는 60% 안팎으로 조금 낮춰 뿌리 호흡을 확보하세요.');
+        } else if (v.sub_wc <= 85) {
+          b.add('warn', '배지함수율 ' + Math.round(v.sub_wc) + '% — 다소 높음', '과습으로 뿌리 호흡이 떨어지고 뿌리썩음·노균 위험이 커집니다. 급액량을 줄이고 배액률을 확인하세요.');
+        } else {
+          b.add('bad', '배지함수율 ' + Math.round(v.sub_wc) + '% — 과습', '배지가 물에 잠긴 상태입니다. 급액을 줄이고 즉시 배액을 확보하세요. 뿎리 갈변·냄새가 나면 관수 중단 후 건조 회복이 필요합니다.');
+        }
+      }
+
+      /* 6) 배지EC */
+      if (v.sub_ec !== null) {
+        if (v.sub_ec < 1.5) {
+          b.add('warn', '배지EC ' + fmt2(v.sub_ec) + ' — 낮음', '양분이 부족해 잎 색이 옅어지고 세력이 떨어집니다. 급액 EC를 0.2 올리고 배액 EC와 함께 보세요(오이 적정 배지EC 1.8~2.6).');
+        } else if (v.sub_ec <= 2.6) {
+          b.add('good', '배지EC ' + fmt2(v.sub_ec) + ' — 적정 (1.8~2.6)', '근권 염류 농도가 안정 범위입니다.');
+        } else if (v.sub_ec <= 3.0) {
+          b.add('warn', '배지EC ' + fmt2(v.sub_ec) + ' — 다소 높음', '염류가 쌓이는 중입니다. 급액 EC를 0.2 낮추고 배액률을 20% 이상으로 올려 씻어내세요.');
+        } else {
+          b.add('bad', '배지EC ' + fmt2(v.sub_ec) + ' — 높음 (염류 장해)', '뿌리 흡수 장해로 잎 가장자리 마름·생육 정지가 옵니다. 급액 EC를 낮추고 관수량을 늘려 배지 EC를 2.5 이하로 떨어뜨리세요.');
+        }
+      }
+
+      /* 7) 난방 메모 */
+      if (v.boiler_h !== null && v.kerosene_l !== null && v.boiler_h > 0) {
+        var perH = Math.round(v.kerosene_l / v.boiler_h * 10) / 10;
+        if (perH > 8) {
+          b.add('warn', '난방 ' + fmt1(v.boiler_h) + 'h · 등유 ' + fmt1(v.kerosene_l) + 'L (시간당 ' + perH + 'L)', '시간당 8L 이상은 노즐 막힘·연소 불량·누유를 의심할 수 있습니다. 노즐 청소와 연통 상태를 확인하고, 손익 탭 등유 지출과 대조해 보세요.');
+        } else {
+          b.add('good', '난방 ' + fmt1(v.boiler_h) + 'h · 등유 ' + fmt1(v.kerosene_l) + 'L (시간당 ' + perH + 'L)', '가동 시간 대비 소모가 무난합니다. 이 수치는 손익 탭의 등유 지출과 함께 보면 이번 달 난방비 추세를 바로 알 수 있습니다.');
+        }
+      }
+      return b.result();
+    }
+    async function loadEnv() {
+      var dateStr = textVal('envDate') || getLocalToday();
+      envState.date = dateStr;
+      try {
+        var data = await callApi({ action: 'env_get', date: dateStr });
+        envState.records = data.records || [];
+        renderEnvChips();
+        if (envState.house === '전체') {
+          setEnvInputs(envAverage());
+          document.getElementById('envFillHint').textContent = '오늘 ' + envState.records.length + '개 동 평균';
+        } else {
+          var rec = envFindRec(envState.house);
+          setEnvInputs(rec);
+          document.getElementById('envFillHint').textContent = rec ? '저장값 불러옴' : '미입력';
+        }
+        onEnvInput();
+        if (envState.house === '전체') document.getElementById('envSaveBtn').disabled = true;
+      } catch (err) {
+        showToast('환경 불러오기 실패: ' + err.message);
+      }
+    }
+    function selectEnvHouse(h) {
+      envState.house = h;
+      renderEnvChips();
+      if (h === '전체') {
+        setEnvInputs(envAverage());
+        document.getElementById('envFillHint').textContent = '오늘 ' + envState.records.length + '개 동 평균';
+        onEnvInput();
+        document.getElementById('envSaveBtn').disabled = true;
+      } else {
+        var rec = envFindRec(h);
+        setEnvInputs(rec);
+        document.getElementById('envFillHint').textContent = rec ? '저장값 불러옴' : '미입력';
+        onEnvInput();
+      }
+    }
+    function shiftEnvDate(delta) { shiftPicker('envDate', delta, loadEnv); }
+    async function saveEnv() {
+      if (envState.house === '전체') { showToast('동을 선택해야 저장할 수 있습니다'); return; }
+      var btn = document.getElementById('envSaveBtn');
+      var v = readEnvInputs();
+      var result = envState.last || envDiagnose(v);
+      var dateStr = textVal('envDate') || getLocalToday();
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        var p = {
+          action: 'env_save', date: dateStr, house: envState.house,
+          day_temp: v.day_temp === null ? '' : v.day_temp,
+          night_temp: v.night_temp === null ? '' : v.night_temp,
+          day_hum: v.day_hum === null ? '' : v.day_hum,
+          night_hum: v.night_hum === null ? '' : v.night_hum,
+          vpd: v.vpd === null ? '' : v.vpd,
+          co2: v.co2 === null ? '' : v.co2,
+          solar: v.solar === null ? '' : v.solar,
+          sub_wc: v.sub_wc === null ? '' : v.sub_wc,
+          sub_ec: v.sub_ec === null ? '' : v.sub_ec,
+          boiler_h: v.boiler_h === null ? '' : v.boiler_h,
+          kerosene_l: v.kerosene_l === null ? '' : v.kerosene_l,
+          advice: adviceText(result),
+          note: textVal('envNote') || ''
+        };
+        var data = await callApi(p);
+        envState.records = data.records || envState.records;
+        renderEnvChips();
+        showToast(envState.house + '동 환경 저장 완료!');
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+        if (envState.house === '전체') btn.disabled = true;
+      }
+    }
+    async function clearEnv() {
+      if (envState.house === '전체') { showToast('동을 선택해야 지울 수 있습니다'); return; }
+      var dateStr = textVal('envDate') || getLocalToday();
+      if (!envFindRec(envState.house)) { showToast('지울 저장값이 없습니다'); return; }
+      if (!confirm(envState.house + '동 ' + dateStr + ' 환경 기록을 지울까요?')) return;
+      try {
+        var data = await callApi({ action: 'env_clear', date: dateStr, house: envState.house });
+        envState.records = data.records || [];
+        renderEnvChips();
+        setEnvInputs(null);
+        onEnvInput();
+        showToast(envState.house + '동 환경 기록 지움');
+      } catch (err) {
+        showToast('지우기 실패: ' + err.message);
+      }
+    }
+
+    /* ================= 📏 생육조사 ================= */
+    var GROWTH_HOUSES = ['1', '3', '6', '전체'];
+    var growthState = { date: '', house: '1', records: [], last: null };
+
+    function growthFindRec(h) {
+      for (var i = 0; i < growthState.records.length; i++) {
+        if (String(growthState.records[i].house) === String(h)) return growthState.records[i];
+      }
+      return null;
+    }
+    function renderGrowthChips() {
+      var chips = document.querySelectorAll('#growthHouseChips .chip');
+      for (var i = 0; i < chips.length; i++) {
+        var h = chips[i].getAttribute('data-house');
+        chips[i].classList.toggle('active', h === growthState.house);
+        var has = growthFindRec(h);
+        chips[i].textContent = (h === '전체' ? '전체' : h + '동') + (has ? ' ✅' : '');
+      }
+      document.getElementById('growthHouseBadge').textContent = growthState.house === '전체' ? '전체' : growthState.house + '동';
+    }
+    function setGrowthInputs(rec) {
+      rec = rec || {};
+      setVal('grStem', rec.stem); setVal('grLeaves', rec.leaves); setVal('grStemDia', rec.stem_dia);
+      setVal('grInternode', rec.internode); setVal('grFlowerPos', rec.flower_pos);
+      setVal('grFruitSet', rec.fruit_set); setVal('grPlantH', rec.plant_h);
+      setVal('grNote', rec.note || '');
+    }
+    function readGrowthInputs() {
+      return {
+        stem: numVal('grStem'), leaves: numVal('grLeaves'), stem_dia: numVal('grStemDia'),
+        internode: numVal('grInternode'), flower_pos: numVal('grFlowerPos'),
+        fruit_set: numVal('grFruitSet'), plant_h: numVal('grPlantH')
+      };
+    }
+    function growthDiagnose(v) {
+      var b = diagBuilder();
+      var any = false;
+      for (var k in v) { if (v[k] !== null) { any = true; break; } }
+      if (!any) {
+        b.add('warn', '입력 대기', '경경·개화위치·주간 신장량을 넣으면 영양생장과 생식생장의 균형을 바로 진단합니다. 오이 기준 경경 7.5~9.5mm, 개화위치 40~55cm(생장점~개화화방), 주간 신장량 35~50cm입니다.');
+        return b.result();
+      }
+
+      /* 경경 */
+      if (v.stem_dia === null) {
+        b.add('warn', '경경 — 미입력', '줄기 굵기(경경)는 영양생장의 바로미터입니다. 생장점 아래 10마디 부근을 캘리퍼스로 재서 넣어주세요. 적정 7.5~9.5mm.');
+      } else if (v.stem_dia < 7.0) {
+        b.add('bad', '경경 ' + fmt1(v.stem_dia) + 'mm — 세력 저하', '줄기가 가늘고 세력이 떨어졌습니다. 뿌리 활력·배지 EC·급액량을 확인하고, 급액 EC를 0.2 낮추고 야간온도를 1℃ 올려 영양생장을 회복시키세요. 착과가 많다면 1~2개 적과하세요.');
+      } else if (v.stem_dia < 7.5) {
+        b.add('warn', '경경 ' + fmt1(v.stem_dia) + 'mm — 다소 가늘음 (적정 7.5~9.5)', '생식생장 쪽으로 기울고 있습니다. 야간온도를 1℃ 올리고 급액 EC를 0.1~0.2 낮춰 세력을 보강하세요.');
+      } else if (v.stem_dia <= 9.5) {
+        b.add('good', '경경 ' + fmt1(v.stem_dia) + 'mm — 적정 (7.5~9.5)', '줄기 굵기가 안정적이어서 양분 생산과 전류가 원활합니다.');
+      } else if (v.stem_dia <= 10) {
+        b.add('warn', '경경 ' + fmt1(v.stem_dia) + 'mm — 다소 굵음', '영양생장 우세로 기울고 있습니다. 야간온도를 1℃ 낮추고 관수·질소 공급을 조금 줄여 착과로 힘을 돌리세요.');
+      } else {
+        b.add('bad', '경경 ' + fmt1(v.stem_dia) + 'mm — 과번무 (영양생장 치우침)', '잎만 무성해지고 착과·과 비대가 밀립니다. 야간온도를 2℃ 낮추고(적정 DIF 유지), 급액 EC를 0.2~0.3 올리며 하위엽 적엽과 유인으로 통풍·광을 확보하세요.');
+      }
+
+      /* 개화위치 */
+      if (v.flower_pos !== null) {
+        if (v.flower_pos < 35) {
+          b.add('bad', '개화위치 ' + fmt1(v.flower_pos) + 'cm — 낮음 (생식생장 과다)', '개화위치가 35cm 미만이면 순멎이·조기 착과로 세력이 급격히 빠집니다. 급액 EC를 0.2 낮추고 야간온도를 1~2℃ 올리며, 착과를 1~2개 솎아 영양생장을 살리세요.');
+        } else if (v.flower_pos < 40) {
+          b.add('warn', '개화위치 ' + fmt1(v.flower_pos) + 'cm — 다소 낮음 (적정 40~55)', '생식생장 우세 초기입니다. 야간온도를 1℃ 올리고 착과 수를 조금 줄여 균형을 잡으세요.');
+        } else if (v.flower_pos <= 55) {
+          b.add('good', '개화위치 ' + fmt1(v.flower_pos) + 'cm — 적정 (40~55)', '생장점에서 개화화방까지 거리가 적정 범위입니다. 영양·생식 균형이 좋습니다.');
+        } else if (v.flower_pos <= 60) {
+          b.add('warn', '개화위치 ' + fmt1(v.flower_pos) + 'cm — 다소 높음', '도장 기미가 있습니다. 야간온도를 1℃ 낮추고 관수를 줄여 절간 신장을 눌러주세요.');
+        } else {
+          b.add('bad', '개화위치 ' + fmt1(v.flower_pos) + 'cm — 높음 (도장)', '개화위치 60cm 초과는 영양생장 과다·도장입니다. 야간온도 2℃ 하향, 급액 EC 0.2 상향, 관수 간격 확대, 적엽·유인으로 광을 확보하세요.');
+        }
+      }
+
+      /* 주간 신장량 */
+      if (v.stem !== null) {
+        if (v.stem < 25) {
+          b.add('bad', '주간 신장량 ' + fmt1(v.stem) + 'cm — 낮음', '생육이 멈춘 수준입니다. 야간온도·배지 함수율·EC·뿌리 상태를 함께 점검하고, 냉해나 염류 장해가 없는지 확인하세요.');
+        } else if (v.stem < 35) {
+          b.add('warn', '주간 신장량 ' + fmt1(v.stem) + 'cm — 조금 느림 (적정 35~50)', '야간온도가 낮거나 EC가 높아 신장이 눌렸을 수 있습니다. 야간온도 1℃ 상향과 급액 EC 0.1 하향을 검토하세요.');
+        } else if (v.stem <= 50) {
+          b.add('good', '주간 신장량 ' + fmt1(v.stem) + 'cm — 적정 (35~50)', '주간 신장 속도가 좋습니다. 마디길이와 경경이 함께 안정적인지 계속 보세요.');
+        } else if (v.stem <= 60) {
+          b.add('warn', '주간 신장량 ' + fmt1(v.stem) + 'cm — 다소 빠름', '도장 초기 신호입니다. 야간온도 1℃ 하향과 관수 간격 확대로 절간 신장을 눌러주세요.');
+        } else {
+          b.add('bad', '주간 신장량 ' + fmt1(v.stem) + 'cm — 과도 (도장)', '60cm 이상은 도장입니다. 야간온도 2℃ 하향, EC 0.2 상향, 환기·광 확보로 웃자람을 잡으세요.');
+        }
+      }
+
+      /* 마디길이 */
+      if (v.internode !== null) {
+        if (v.internode < 5) {
+          b.add('warn', '마디길이 ' + fmt1(v.internode) + 'cm — 짧음', '신장이 눌린 상태입니다. 야간온도와 EC를 점검하세요. 백다다기 기준 7~10cm가 무난합니다.');
+        } else if (v.internode <= 10) {
+          b.add('good', '마디길이 ' + fmt1(v.internode) + 'cm — 적정 (7~10)', '절간이 안정적입니다.');
+        } else if (v.internode <= 12) {
+          b.add('warn', '마디길이 ' + fmt1(v.internode) + 'cm — 다소 김', '절간이 길어지고 있습니다. 야간온도 하향·관수 조절로 눌러주세요.');
+        } else {
+          b.add('bad', '마디길이 ' + fmt1(v.internode) + 'cm — 김 (도장)', '절간 12cm 이상은 도장입니다. 야간온도 2℃ 하향, EC 상향, 적심·유인으로 초세를 잡으세요.');
+        }
+      }
+
+      /* 착과수 */
+      if (v.fruit_set !== null) {
+        b.add('good', '착과수 ' + fmt1(v.fruit_set) + '개 — 기록', '표본 주당 착과수는 절대값보다 추세가 중요합니다. 같은 동의 지난 조사와 비교해 줄고 있으면 야간온도·수분·광 부족을 먼저 확인하세요.');
+      }
+
+      /* 종합 균형 */
+      if (v.stem_dia !== null && v.flower_pos !== null) {
+        var veg = (v.stem_dia > 9.5 ? 1 : 0) + (v.flower_pos > 55 ? 1 : 0);
+        var gen = (v.stem_dia < 7.5 ? 1 : 0) + (v.flower_pos < 40 ? 1 : 0);
+        if (veg > gen) {
+          b.add('warn', '종합 — 영양생장 우세', '경경·개화위치가 모두 영양 쪽으로 기울었습니다. 야간온도를 1~2℃ 낮추고, 급액 EC 0.2 상향, 관수 간격 확대로 생식생장으로 전환하세요.');
+        } else if (gen > veg) {
+          b.add('warn', '종합 — 생식생장 우세', '착과에 힘이 쏠려 세력이 빠질 수 있습니다. 야간온도 1~2℃ 상향, 급액 EC 0.2 하향, 필요하면 적과로 균형을 잡으세요.');
+        } else {
+          b.add('good', '종합 — 영양·생식 균형', '경경과 개화위치가 모두 적정 범위입니다. 지금의 야간온도·급액 관리 패턴을 유지하세요.');
+        }
+      }
+      return b.result();
+    }
+    function onGrowthInput() {
+      var result = growthDiagnose(readGrowthInputs());
+      renderDiagBox('growthDiagCard', 'growthDiagOverall', 'growthDiagItems', result);
+      growthState.last = result;
+    }
+    async function loadGrowth() {
+      var dateStr = textVal('growthDate') || getLocalToday();
+      growthState.date = dateStr;
+      try {
+        var data = await callApi({ action: 'growth_get', date: dateStr });
+        growthState.records = data.records || [];
+        renderGrowthChips();
+        setGrowthInputs(growthFindRec(growthState.house));
+        onGrowthInput();
+      } catch (err) {
+        showToast('생육 불러오기 실패: ' + err.message);
+      }
+    }
+    function selectGrowthHouse(h) {
+      growthState.house = h;
+      renderGrowthChips();
+      setGrowthInputs(growthFindRec(h));
+      onGrowthInput();
+    }
+    function shiftGrowthDate(delta) { shiftPicker('growthDate', delta, loadGrowth); }
+    async function saveGrowth() {
+      var btn = document.getElementById('growthSaveBtn');
+      var v = readGrowthInputs();
+      var result = growthState.last || growthDiagnose(v);
+      var dateStr = textVal('growthDate') || getLocalToday();
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        var p = { action: 'growth_save', date: dateStr, house: growthState.house, advice: adviceText(result), note: textVal('grNote') || '' };
+        for (var k in v) p[k] = (v[k] === null ? '' : v[k]);
+        var data = await callApi(p);
+        growthState.records = data.records || growthState.records;
+        renderGrowthChips();
+        showToast(growthState.house + ' 생육 저장 완료!');
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+      }
+    }
+    async function clearGrowth() {
+      var dateStr = textVal('growthDate') || getLocalToday();
+      if (!growthFindRec(growthState.house)) { showToast('지울 저장값이 없습니다'); return; }
+      if (!confirm(growthState.house + ' ' + dateStr + ' 생육 기록을 지울까요?')) return;
+      try {
+        var data = await callApi({ action: 'growth_clear', date: dateStr, house: growthState.house });
+        growthState.records = data.records || [];
+        renderGrowthChips();
+        setGrowthInputs(null);
+        onGrowthInput();
+        showToast('생육 기록 지움');
+      } catch (err) {
+        showToast('지우기 실패: ' + err.message);
+      }
+    }
+
+    /* ================= 🛡️ 병해충·방제 ================= */
+    var pestState = { date: '', targets: [], pest: '', records: [], last: null };
+
+    function pestTargetLabel() {
+      if (!pestState.targets.length || pestState.targets.indexOf('전체') >= 0) return '전체';
+      return pestState.targets.map(function (t) { return t + '동'; }).join('·');
+    }
+    function renderPestChips() {
+      var tc = document.querySelectorAll('#pestTargetChips .chip');
+      for (var i = 0; i < tc.length; i++) {
+        tc[i].classList.toggle('active', pestState.targets.indexOf(tc[i].getAttribute('data-target')) >= 0);
+      }
+      var pc = document.querySelectorAll('#pestPestChips .chip');
+      for (var j = 0; j < pc.length; j++) {
+        pc[j].classList.toggle('active', pc[j].getAttribute('data-pest') === pestState.pest);
+      }
+    }
+    function togglePestTarget(t) {
+      var i = pestState.targets.indexOf(t);
+      if (t === '전체') {
+        pestState.targets = i >= 0 ? [] : ['전체'];
+      } else {
+        var ai = pestState.targets.indexOf('전체');
+        if (ai >= 0) pestState.targets.splice(ai, 1);
+        if (i >= 0) pestState.targets.splice(pestState.targets.indexOf(t), 1);
+        else pestState.targets.push(t);
+      }
+      renderPestChips();
+      onPestInput();
+    }
+    function selectPestPest(p) {
+      pestState.pest = (pestState.pest === p) ? '' : p;
+      renderPestChips();
+      onPestInput();
+    }
+    function setPestMoi(m) {
+      document.getElementById('pestMoi').value = m;
+      onPestInput();
+    }
+    function lastSamePestRecord(pestName) {
+      for (var i = 0; i < pestState.records.length; i++) {
+        if (pestState.records[i].pest === pestName) return pestState.records[i];
+      }
+      return null;
+    }
+    function pestHarvestDate() {
+      var d = textVal('pestDate') || getLocalToday();
+      var phi = numVal('pestPhi');
+      if (phi === null) return null;
+      var dt = parseDateStr(d);
+      dt.setDate(dt.getDate() + Math.round(phi));
+      return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+    }
+    function pestDiagnose() {
+      var b = diagBuilder();
+      var chem = String(textVal('pestChemical')).trim();
+      var moi = String(textVal('pestMoi')).trim();
+      var phi = numVal('pestPhi');
+      var dateStr = textVal('pestDate') || getLocalToday();
+
+      if (!pestState.pest) {
+        b.add('warn', '병해충 미선택', '병해충을 고르면 동일 병해충의 최근 이력과 비교해 교호살포 위반을 바로 알려드립니다.');
+      } else {
+        var last = lastSamePestRecord(pestState.pest);
+        if (!last) {
+          b.add('good', pestState.pest + ' — 최근 이력 없음', '최근 30건 안에 같은 병해충 방제 기록이 없습니다. 첫 살포라면 약제를 바꿔가며 쓰는 습관을 지금부터 들이면 내성 관리가 쉬워집니다.');
+        } else {
+          var sameChem = chem && last.chemical && chem.replace(/\s/g, '') === String(last.chemical).replace(/\s/g, '');
+          var sameMoi = moi && last.moi && moi.replace(/\s/g, '').toUpperCase() === String(last.moi).replace(/\s/g, '').toUpperCase();
+          var ago = dayDiff(dateStr, last.date);
+          if (sameChem) {
+            b.add('bad', '동일 약제 연속 — 교호살포 위반', '직전 ' + last.date + ' ' + pestState.pest + ' 방제에 같은 약제(' + last.chemical + ')를 사용했습니다(' + (ago >= 0 ? ago + '일 전' : '날짜 확인 필요') + '). 내성·약효 저하가 빨리 옵니다. 작용기작이 다른 약제로 바꿔주세요.');
+          } else if (sameMoi) {
+            b.add('bad', '동일 작용기작(' + moi + ') 연속 — 교호 위험', '직전 ' + last.date + ' 방제(' + last.chemical + ')와 작용기작이 같습니다. 기작이 같은 약제를 번갈아 써도 내성은 그대로 쌓입니다. 다른 기작(예: ' + (moi === 'M3' ? '11·3' : 'M3·28') + ')으로 교체하세요.');
+          } else if (!chem && !moi) {
+            b.add('warn', '교호살포 — 약제 미입력', '직전 이력은 ' + last.date + ' · ' + (last.chemical || '-') + ' · 기작 ' + (last.moi || '-') + '입니다. 약제명과 작용기작을 넣으면 자동으로 비교해 드립니다.');
+          } else {
+            b.add('good', '교호살포 OK — 기작 다름', '직전(' + last.date + ' · ' + (last.moi || '-') + ')과 다른 계통입니다. 같은 병해충에는 되도록 한 시즌 2~3회 이내로 쓰고 기작을 계속 바꿔주세요.');
+          }
+        }
+      }
+
+      /* PLS */
+      var hd = pestHarvestDate();
+      if (hd) {
+        var left = dayDiff(hd, getLocalToday());
+        if (left > 0) {
+          b.add('bad', 'PLS 제한 중 — 출하가능일 ' + hd + ' (D-' + left + ')', '수확 전 사용제한 ' + Math.round(phi) + '일 약제입니다. 오늘(' + getLocalToday() + ')부터 ' + left + '일간은 이 동의 오이를 출하할 수 없습니다. ' + hd + ' 이후에 수확·출하하세요.');
+        } else {
+          b.add('good', 'PLS 해제 — 출하가능일 ' + hd, '제한 기간이 지났습니다(' + (left === 0 ? '오늘이 마지막 날' : Math.abs(left) + '일 경과') + '). 오늘 수확분부터 출하 가능합니다.');
+        }
+      } else {
+        b.add('warn', '수확제한일 — 미입력', '약제 라벨의 수확 전 사용제한일(일)을 넣으면 출하가능일을 계산해 PLS 위반을 막아드립니다.');
+      }
+
+      if (numVal('pestDilution') !== null && numVal('pestVolume') !== null) {
+        b.add('good', '희석 ' + Math.round(numVal('pestDilution')) + '배 · 살포 ' + fmt1(numVal('pestVolume')) + 'L', '살포량이 기록됩니다. 잎 이면까지 골고루 닿게 하고, 살포 후 4시간 안에 비가 오면 재살포 여부를 판단하세요.');
+      }
+      return b.result();
+    }
+    function onPestInput() {
+      var result = pestDiagnose();
+      renderDiagBox('pestDiagCard', 'pestDiagOverall', 'pestDiagItems', result);
+      pestState.last = result;
+      var hd = pestHarvestDate();
+      var box = document.getElementById('pestHarvestBadge');
+      if (!hd) { box.innerHTML = ''; }
+      else {
+        var left = dayDiff(hd, getLocalToday());
+        box.innerHTML = left > 0
+          ? '<span class="warn-badge">🚫 출하가능 ' + hd + ' · PLS 제한 D-' + left + '</span>'
+          : '<span class="ok-badge">✅ 출하가능 ' + hd + ' · 제한 해제</span>';
+      }
+    }
+    function renderPestList() {
+      var box = document.getElementById('pestListBox');
+      document.getElementById('pestCountBadge').textContent = '이력 ' + pestState.records.length + '건';
+      if (!pestState.records.length) {
+        box.innerHTML = '<div class="empty-hint">방제 이력이 아직 없습니다. 위에서 첫 기록을 추가해 보세요.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < pestState.records.length; i++) {
+        var r = pestState.records[i];
+        var left = r.harvest_date ? dayDiff(r.harvest_date, getLocalToday()) : null;
+        var dday = '';
+        if (left !== null) {
+          dday = left > 0
+            ? '<span class="dday over">PLS D-' + left + '</span>'
+            : '<span class="dday">출하가능</span>';
+        }
+        html += '<div class="list-item"><div class="list-main">' +
+          '<div class="list-title">' + r.date + ' · ' + r.pest + dday + '</div>' +
+          '<div class="list-sub">' + (r.target || '전체') + ' · ' + (r.chemical || '약제 미기재') + (r.moi ? ' (' + r.moi + ')' : '') +
+          (r.dilution ? ' · ' + Math.round(r.dilution) + '배' : '') + (r.volume ? ' · ' + fmt1(r.volume) + 'L' : '') +
+          (r.phi !== null ? ' · 제한 ' + Math.round(r.phi) + '일' : '') + (r.note ? '<br>' + r.note : '') + '</div>' +
+          '</div><div class="list-actions">' +
+          '<button class="mini-btn del" onclick="deletePest(' + r.row + ')">삭제</button>' +
+          '</div></div>';
+      }
+      box.innerHTML = html;
+    }
+    async function loadPest() {
+      pestState.date = textVal('pestDate') || getLocalToday();
+      try {
+        var data = await callApi({ action: 'pest_list', limit: 30 });
+        pestState.records = data.records || [];
+        renderPestList();
+        onPestInput();
+      } catch (err) {
+        showToast('방제 이력 불러오기 실패: ' + err.message);
+      }
+    }
+    function shiftPestDate(delta) { shiftPicker('pestDate', delta, loadPest); }
+    async function savePest() {
+      if (!pestState.pest && !String(textVal('pestChemical')).trim()) {
+        showToast('병해충을 선택하세요');
+        return;
+      }
+      var btn = document.getElementById('pestSaveBtn');
+      var result = pestState.last || pestDiagnose();
+      var dateStr = textVal('pestDate') || getLocalToday();
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        var data = await callApi({
+          action: 'pest_add', date: dateStr,
+          target: pestTargetLabel(),
+          pest: pestState.pest || '예방',
+          chemical: textVal('pestChemical') || '',
+          moi: textVal('pestMoi') || '',
+          dilution: textVal('pestDilution') || '',
+          volume: textVal('pestVolume') || '',
+          phi: textVal('pestPhi') || '',
+          harvest_date: pestHarvestDate() || '',
+          note: textVal('pestNote') || ''
+        });
+        pestState.records = data.records || pestState.records;
+        renderPestList();
+        onPestInput();
+        showToast('방제 이력 추가 완료!');
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '방제 이력 추가';
+      }
+    }
+    async function deletePest(row) {
+      if (!confirm('이 방제 이력을 삭제할까요?')) return;
+      try {
+        var data = await callApi({ action: 'pest_delete', row: row });
+        pestState.records = data.records || [];
+        renderPestList();
+        showToast('방제 이력 삭제');
+      } catch (err) {
+        showToast('삭제 실패: ' + err.message);
+      }
+    }
+
+    /* ================= 💰 출하·매출·손익 ================= */
+    var FIN_OUTLETS = ['대전오정', '대전노은', '익산', '전주', '군산원협', '기타'];
+    var FIN_COSTS = ['등유', '양액/비료', '농약', '인건비', '자재', '기타'];
+    var finState = { month: '', mode: 'out', outlet: '', cost: '', records: [], totals: { revenue: 0, expense: 0, net: 0 } };
+
+    function renderFinChips() {
+      var oc = document.querySelectorAll('#finOutletChips .chip');
+      for (var i = 0; i < oc.length; i++) oc[i].classList.toggle('active', oc[i].getAttribute('data-outlet') === finState.outlet);
+      var cc = document.querySelectorAll('#finCostChips .chip');
+      for (var j = 0; j < cc.length; j++) cc[j].classList.toggle('active', cc[j].getAttribute('data-cost') === finState.cost);
+    }
+    function setFinMode(m) {
+      finState.mode = m;
+      document.getElementById('finModeOutBtn').classList.toggle('active', m === 'out');
+      document.getElementById('finModeCostBtn').classList.toggle('active', m === 'cost');
+      document.getElementById('finOutBox').style.display = (m === 'out') ? 'block' : 'none';
+      document.getElementById('finCostBox').style.display = (m === 'cost') ? 'block' : 'none';
+    }
+    function selectFinOutlet(o) { finState.outlet = (finState.outlet === o) ? '' : o; renderFinChips(); onFinInput(); }
+    function selectFinCost(c) { finState.cost = (finState.cost === c) ? '' : c; renderFinChips(); onFinInput(); }
+    function onFinInput() {
+      var sp = numVal('finOutSpecial') || 0;
+      var hi = numVal('finOutHigh') || 0;
+      var no = numVal('finOutNormal') || 0;
+      var price = numVal('finOutPrice');
+      var boxes = sp + hi + no;
+      var preview = (price !== null && boxes > 0) ? Math.round(price * boxes) : 0;
+      document.getElementById('finPreview').value = fmtWon(preview);
+    }
+    function renderFinSummary() {
+      document.getElementById('finRev').textContent = fmtWon(finState.totals.revenue);
+      document.getElementById('finExp').textContent = fmtWon(finState.totals.expense);
+      var netEl = document.getElementById('finNet');
+      netEl.textContent = fmtWon(finState.totals.net);
+      netEl.classList.toggle('minus', finState.totals.net < 0);
+    }
+    function renderFinList() {
+      var box = document.getElementById('finListBox');
+      document.getElementById('finListLabel').textContent = finState.month + ' 내역 (' + finState.records.length + '건)';
+      if (!finState.records.length) {
+        box.innerHTML = '<div class="empty-hint">이번 달 내역이 없습니다.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < finState.records.length; i++) {
+        var r = finState.records[i];
+        var isCost = r.kind.indexOf('지출') >= 0;
+        var detail = '';
+        if (!isCost) {
+          detail = '특 ' + (r.box_special || 0) + ' · 상 ' + (r.box_high || 0) + ' · 보통 ' + (r.box_normal || 0) + '박스';
+          if (r.unit_price) detail += ' · 장당 ' + fmtWon(r.unit_price);
+        } else {
+          detail = '지출';
+        }
+        if (r.memo) detail += ' · ' + r.memo;
+        html += '<div class="list-item"><div class="list-main">' +
+          '<div class="list-title">' + r.date + ' · ' + (r.item || '-') + ' · <span style="color:' + (isCost ? '#c62828' : '#1b5e20') + '">' + (isCost ? '−' : '+') + fmtWon(r.amount) + '</span></div>' +
+          '<div class="list-sub">' + detail + '</div>' +
+          '</div><div class="list-actions">' +
+          '<button class="mini-btn del" onclick="deleteFin(' + r.row + ')">삭제</button>' +
+          '</div></div>';
+      }
+      box.innerHTML = html;
+    }
+    async function loadFin() {
+      var m = textVal('finMonth') || getLocalToday().slice(0, 7);
+      finState.month = m;
+      try {
+        var data = await callApi({ action: 'finance_month', month: m });
+        finState.records = data.records || [];
+        finState.totals = data.totals || { revenue: 0, expense: 0, net: 0 };
+        renderFinSummary();
+        renderFinList();
+      } catch (err) {
+        showToast('손익 불러오기 실패: ' + err.message);
+      }
+    }
+    function shiftFinMonth(delta) {
+      var picker = document.getElementById('finMonth');
+      var m = picker.value || getLocalToday().slice(0, 7);
+      var p = m.split('-');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
+      picker.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      loadFin();
+    }
+    async function saveFin(mode) {
+      if (mode === 'out' && !finState.outlet) { showToast('출하처를 선택하세요'); return; }
+      if (mode === 'cost' && !finState.cost) { showToast('지출 항목을 선택하세요'); return; }
+      if (mode === 'cost' && numVal('finCostAmount') === null) { showToast('지출 금액을 입력하세요'); return; }
+      var btn = document.getElementById(mode === 'out' ? 'finOutSaveBtn' : 'finCostSaveBtn');
+      var dateStr = getLocalToday();
+      var p = { action: 'finance_add', date: dateStr, kind: mode === 'out' ? '출하' : '지출' };
+      if (mode === 'out') {
+        p.item = finState.outlet || '기타';
+        p.box_special = textVal('finOutSpecial') || '';
+        p.box_high = textVal('finOutHigh') || '';
+        p.box_normal = textVal('finOutNormal') || '';
+        p.unit_price = textVal('finOutPrice') || '';
+        p.memo = textVal('finOutMemo') || '';
+      } else {
+        p.item = finState.cost || '기타';
+        p.amount = textVal('finCostAmount') || '';
+        p.memo = textVal('finCostMemo') || '';
+      }
+      btn.disabled = true;
+      var old = btn.textContent;
+      btn.textContent = '저장 중...';
+      try {
+        var data = await callApi(p);
+        finState.records = data.records || [];
+        finState.totals = data.totals || finState.totals;
+        finState.month = data.month || finState.month;
+        document.getElementById('finMonth').value = finState.month;
+        renderFinSummary();
+        renderFinList();
+        showToast((mode === 'out' ? '출하 매출' : '지출') + ' 등록 완료!');
+        if (mode === 'out') {
+          setVal('finOutSpecial', ''); setVal('finOutHigh', ''); setVal('finOutNormal', ''); setVal('finOutPrice', ''); setVal('finOutMemo', '');
+          onFinInput();
+        } else {
+          setVal('finCostAmount', ''); setVal('finCostMemo', '');
+        }
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }
+    async function deleteFin(row) {
+      if (!confirm('이 내역을 삭제할까요?')) return;
+      try {
+        var data = await callApi({ action: 'finance_delete', row: row });
+        finState.records = data.records || [];
+        finState.totals = data.totals || finState.totals;
+        renderFinSummary();
+        renderFinList();
+        showToast('내역 삭제');
+      } catch (err) {
+        showToast('삭제 실패: ' + err.message);
+      }
+    }
+
+    /* ================= ✅ 작업·설비 ================= */
+    var WORK_TAGS = ['유인', '적엽', '적심', '수확', '관주', '청소'];
+    var workState = { date: '', mode: 'task', houses: [], tag: '', check: '', tasks: [], checks: [] };
+
+    function workHouseLabel() {
+      if (!workState.houses.length) return '전체';
+      return workState.houses.map(function (h) { return h + '동'; }).join('·');
+    }
+    function renderWorkChips() {
+      var hc = document.querySelectorAll('#workHouseChips .chip');
+      for (var i = 0; i < hc.length; i++) hc[i].classList.toggle('active', workState.houses.indexOf(hc[i].getAttribute('data-house')) >= 0);
+      var tc = document.querySelectorAll('#workTagChips .chip');
+      for (var j = 0; j < tc.length; j++) tc[j].classList.toggle('active', tc[j].getAttribute('data-tag') === workState.tag);
+      var cc = document.querySelectorAll('#workCheckChips .chip');
+      for (var k = 0; k < cc.length; k++) cc[k].classList.toggle('active', cc[k].getAttribute('data-check') === workState.check);
+    }
+    function setWorkMode(m) {
+      workState.mode = m;
+      document.getElementById('workModeTaskBtn').classList.toggle('active', m === 'task');
+      document.getElementById('workModeCheckBtn').classList.toggle('active', m === 'check');
+      document.getElementById('workTaskBox').style.display = (m === 'task') ? 'block' : 'none';
+      document.getElementById('workCheckBox').style.display = (m === 'check') ? 'block' : 'none';
+    }
+    function toggleWorkHouse(h) {
+      var i = workState.houses.indexOf(h);
+      if (i >= 0) workState.houses.splice(i, 1);
+      else workState.houses.push(h);
+      renderWorkChips();
+    }
+    function selectWorkTag(t) { workState.tag = (workState.tag === t) ? '' : t; renderWorkChips(); }
+    function selectWorkCheck(c) {
+      workState.check = (workState.check === c) ? '' : c;
+      renderWorkChips();
+      if (workState.check && !String(textVal('workCheckContent')).trim()) {
+        document.getElementById('workCheckContent').value = workState.check;
+      }
+    }
+    function ddayHtml(nextDate) {
+      if (!nextDate) return '';
+      var d = dayDiff(nextDate, getLocalToday());
+      var cls = d < 0 ? 'dday over' : (d <= 3 ? 'dday due' : 'dday');
+      var txt = d === 0 ? 'D-Day' : (d > 0 ? 'D-' + d : 'D+' + (-d));
+      return '<span class="' + cls + '">' + txt + '</span>';
+    }
+    function renderWorkLists() {
+      document.getElementById('workBadge').textContent = '오늘 작업 ' + workState.tasks.length + '건';
+      document.getElementById('workTaskLabel').textContent = (textVal('workDate') || '') + ' 작업';
+      var tb = document.getElementById('workTaskList');
+      if (!workState.tasks.length) {
+        tb.innerHTML = '<div class="empty-hint">이 날짜에 기록된 작업이 없습니다.</div>';
+      } else {
+        var html = '';
+        for (var i = 0; i < workState.tasks.length; i++) {
+          var r = workState.tasks[i];
+          var done = r.done.indexOf('완료') >= 0 && r.done.indexOf('미완료') !== 0;
+          html += '<div class="list-item"><div class="list-main">' +
+            '<div class="list-title">' + (done ? '✅ ' : '⬜ ') + r.content + '</div>' +
+            '<div class="list-sub">' + (r.target || '전체') +
+            (r.people ? ' · 인원 ' + r.people + '명' : '') + (r.hours ? ' · ' + fmt1(r.hours) + 'h' : '') +
+            (r.note ? ' · ' + r.note : '') + '</div>' +
+            '</div><div class="list-actions">' +
+            '<button class="mini-btn toggle" onclick="toggleWorkDone(' + r.row + ')">' + (done ? '완료취소' : '완료') + '</button>' +
+            '<button class="mini-btn del" onclick="deleteWork(' + r.row + ')">삭제</button>' +
+            '</div></div>';
+        }
+        tb.innerHTML = html;
+      }
+
+      var cb = document.getElementById('workCheckList');
+      if (!workState.checks.length) {
+        cb.innerHTML = '<div class="empty-hint">점검 기록이 없습니다.</div>';
+      } else {
+        var h2 = '';
+        for (var j = 0; j < workState.checks.length; j++) {
+          var c = workState.checks[j];
+          h2 += '<div class="list-item"><div class="list-main">' +
+            '<div class="list-title">' + c.content + ' ' + ddayHtml(c.next_date) + '</div>' +
+            '<div class="list-sub">' + c.date + ' 점검' + (c.next_date ? ' · 다음 ' + c.next_date : '') + (c.note ? ' · ' + c.note : '') + '</div>' +
+            '</div><div class="list-actions">' +
+            '<button class="mini-btn del" onclick="deleteWork(' + c.row + ')">삭제</button>' +
+            '</div></div>';
+        }
+        cb.innerHTML = h2;
+      }
+    }
+    async function loadWork() {
+      var dateStr = textVal('workDate') || getLocalToday();
+      workState.date = dateStr;
+      try {
+        var data = await callApi({ action: 'work_list', date: dateStr });
+        workState.tasks = data.tasks || [];
+        workState.checks = data.checks || [];
+        renderWorkLists();
+      } catch (err) {
+        showToast('작업 불러오기 실패: ' + err.message);
+      }
+    }
+    function shiftWorkDate(delta) { shiftPicker('workDate', delta, loadWork); }
+    async function saveWork(kind) {
+      var btn = document.getElementById(kind === 'check' ? 'workCheckSaveBtn' : 'workSaveBtn');
+      var dateStr = textVal('workDate') || getLocalToday();
+      var p = { action: 'work_add', date: dateStr, kind: kind === 'check' ? '점검' : '작업' };
+      if (kind === 'check') {
+        p.content = String(textVal('workCheckContent')).trim() || workState.check;
+        if (!p.content) { showToast('점검 항목을 선택하세요'); return; }
+        p.target = '-';
+        p.next_date = textVal('workCheckNext') || '';
+        p.note = textVal('workCheckNote') || '';
+        p.done = '완료';
+      } else {
+        p.content = String(textVal('workContent')).trim();
+        if (!p.content) {
+          p.content = (workState.tag || '작업') + ' ' + workHouseLabel();
+        }
+        p.target = workHouseLabel();
+        p.people = textVal('workPeople') || '';
+        p.hours = textVal('workHours') || '';
+        p.note = textVal('workNote') || '';
+        p.done = '완료';
+      }
+      btn.disabled = true;
+      var old = btn.textContent;
+      btn.textContent = '저장 중...';
+      try {
+        var data = await callApi(p);
+        workState.tasks = data.tasks || [];
+        workState.checks = data.checks || [];
+        renderWorkLists();
+        showToast(kind === 'check' ? '설비 점검 기록 완료!' : '작업 추가 완료!');
+        if (kind === 'check') { setVal('workCheckContent', ''); setVal('workCheckNote', ''); }
+        else { setVal('workContent', ''); setVal('workPeople', ''); setVal('workHours', ''); }
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    }
+    async function toggleWorkDone(row) {
+      try {
+        var data = await callApi({ action: 'work_toggle', row: row });
+        workState.tasks = data.tasks || [];
+        workState.checks = data.checks || [];
+        renderWorkLists();
+        showToast('완료 상태 변경');
+      } catch (err) {
+        showToast('변경 실패: ' + err.message);
+      }
+    }
+    async function deleteWork(row) {
+      if (!confirm('이 기록을 삭제할까요?')) return;
+      try {
+        var data = await callApi({ action: 'work_delete', row: row });
+        workState.tasks = data.tasks || [];
+        workState.checks = data.checks || [];
+        renderWorkLists();
+        showToast('기록 삭제');
+      } catch (err) {
+        showToast('삭제 실패: ' + err.message);
+      }
+    }
+
     /* ================= 초기화 ================= */
     document.getElementById('datePicker').value = getLocalToday();
     document.getElementById('fertDate').value = getLocalToday();
@@ -1154,6 +2723,27 @@
     onFertInput();
     render();
     loadData();
+
+    /* v3 신규 탭 초기화 */
+    document.getElementById('envDate').value = getLocalToday();
+    document.getElementById('growthDate').value = getLocalToday();
+    document.getElementById('pestDate').value = getLocalToday();
+    document.getElementById('workDate').value = getLocalToday();
+    document.getElementById('finMonth').value = getLocalToday().slice(0, 7);
+    envState.date = getLocalToday();
+    growthState.date = getLocalToday();
+    pestState.date = getLocalToday();
+    workState.date = getLocalToday();
+    finState.month = getLocalToday().slice(0, 7);
+    renderEnvChips();
+    renderGrowthChips();
+    renderPestChips();
+    renderFinChips();
+    renderWorkChips();
+    onEnvInput();
+    onGrowthInput();
+    onPestInput();
+    onFinInput();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () {});
