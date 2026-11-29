@@ -641,6 +641,50 @@
       text-align: center;
       padding: 12px 4px;
     }
+
+    /* ============== 수확률 카드 ============== */
+    .rate-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 13px 14px 11px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+    }
+    .rate-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+    .rate-label { font-size: 12px; font-weight: 800; color: #7b8a77; display: block; margin-bottom: 1px; }
+    .rate-value { font-size: 28px; font-weight: 900; color: #1b5e20; letter-spacing: -1.2px; line-height: 1.05; }
+    .rate-side { text-align: right; }
+    .rate-total { display: block; font-size: 15px; font-weight: 800; color: #26331f; }
+    .rate-sub { display: block; font-size: 11px; font-weight: 700; color: #8a9a86; margin-top: 2px; }
+    .rate-bar { height: 8px; border-radius: 999px; background: #e8efe5; margin: 10px 0 7px; overflow: hidden; }
+    .rate-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg,#66bb6a,#2e7d32); transition: width .35s ease; }
+    .rate-foot { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #8a9a86; }
+    .modal-hint { font-size: 12px; font-weight: 700; color: #2e7d32; text-align: center; margin-top: 9px; min-height: 16px; }
+
+    /* ============== 📊 차트 탭 ============== */
+    .chart-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .period-row { display: flex; gap: 4px; background: #e6ede3; border-radius: 13px; padding: 4px; flex: 1; }
+    .period-btn {
+      flex: 1; border: none; background: transparent; border-radius: 10px;
+      padding: 9px 4px; font-size: 13.5px; font-weight: 800; color: #55704f; cursor: pointer;
+    }
+    .period-btn.active { background: #fff; color: #1b5e20; box-shadow: 0 1px 5px rgba(0,0,0,0.10); }
+    .chart-refresh {
+      border: none; border-radius: 12px; background: #fff; color: #2e7d32;
+      font-size: 13px; font-weight: 800; padding: 11px 12px; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); white-space: nowrap;
+    }
+    .chart-refresh:disabled { opacity: .55; }
+    .chart-range { font-size: 11.5px; font-weight: 700; color: #8a9a86; margin-bottom: 10px; text-align: center; }
+    .chart-card {
+      background: #fff; border-radius: 16px; padding: 12px 12px 6px;
+      margin-bottom: 12px; box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+    }
+    .chart-title { font-size: 14px; font-weight: 900; color: #26331f; letter-spacing: -.3px; }
+    .chart-sub { font-size: 11px; font-weight: 700; color: #98a595; margin: 3px 0 8px; line-height: 1.45; }
+    .chart-box { position: relative; height: 212px; }
+    .chart-box.tall { height: 246px; }
+    .chart-empty { text-align: center; font-size: 13px; font-weight: 700; color: #98a595; padding: 26px 0 30px; }
   </style>
 </head>
 <body>
@@ -654,18 +698,37 @@
     <button class="tab" data-tab="pest" onclick="switchTab('pest')">🛡️ 방제</button>
     <button class="tab" data-tab="fin" onclick="switchTab('fin')">💰 손익</button>
     <button class="tab" data-tab="work" onclick="switchTab('work')">✅ 작업</button>
+    <button class="tab" data-tab="chart" onclick="switchTab('chart')">📊 차트</button>
   </div>
 
   <div id="viewHarvest">
     <div class="header">
       <div class="title">🥒 스마트팜 수확량</div>
-      <div class="total-badge" id="totalBadge">합계 0박스</div>
+      <div class="total-badge" id="totalBadge">오늘 총 0개</div>
     </div>
 
     <div class="date-bar">
       <button class="date-btn" onclick="shiftDate(-1)">‹</button>
       <input type="date" class="date-input" id="datePicker" onchange="loadData()">
       <button class="date-btn" onclick="shiftDate(1)">›</button>
+    </div>
+
+    <div class="rate-card">
+      <div class="rate-top">
+        <div>
+          <span class="rate-label">일일 수확률</span>
+          <span class="rate-value" id="rateValue">0.0%</span>
+        </div>
+        <div class="rate-side">
+          <span class="rate-total" id="rateTotal">0개</span>
+          <span class="rate-sub" id="rateSub">전체 10,000주 기준</span>
+        </div>
+      </div>
+      <div class="rate-bar"><div class="rate-fill" id="rateFill"></div></div>
+      <div class="rate-foot">
+        <span id="ratePerPlant">주당 0.00개</span>
+        <span id="rateBox">≈ 0.0박스(50개 기준)</span>
+      </div>
     </div>
 
     <div class="grid" id="houseGrid"></div>
@@ -1135,6 +1198,74 @@
     </a>
   </div>
 
+
+  <div id="viewChart" style="display:none">
+    <div class="header">
+      <div class="title">📊 차트</div>
+      <div class="total-badge" id="chartRangeBadge" style="background:#37474f">최근 14일</div>
+    </div>
+
+    <div class="chart-toolbar">
+      <div class="period-row">
+        <button class="period-btn" data-days="7" onclick="setChartDays(7)">7일</button>
+        <button class="period-btn active" data-days="14" onclick="setChartDays(14)">14일</button>
+        <button class="period-btn" data-days="30" onclick="setChartDays(30)">30일</button>
+      </div>
+      <button class="chart-refresh" id="chartRefreshBtn" onclick="loadChart()">🔄 새로고침</button>
+    </div>
+    <div class="chart-range" id="chartRangeText">불러오는 중…</div>
+
+    <div class="chart-card">
+      <div class="chart-title">🥒 일별 총 수확량 & 수확률</div>
+      <div class="chart-sub">막대 = 수확(개) · 선 = 수확률(%) / 전체 10,000주 기준</div>
+      <div class="chart-box tall"><canvas id="chHarvest"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">🏡 동별 누적 수확량</div>
+      <div class="chart-sub">선택 기간 합계(개)</div>
+      <div class="chart-box"><canvas id="chHouse"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">💧 배액률 추이 (1·3·6동)</div>
+      <div class="chart-sub">겨울 적정 15~25% · 한파일에 배액률이 떨어지면 염류 집적 신호</div>
+      <div class="chart-box"><canvas id="chDrain"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">🧪 급액·배액 EC</div>
+      <div class="chart-sub">1·3·6동 평균(dS/m) · 배액이 급액보다 높으면 비료 집적</div>
+      <div class="chart-box"><canvas id="chEc"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">🌡️ 환경·난방</div>
+      <div class="chart-sub">주간·야간 온도와 DIF(℃) · 등유 사용량(L, 막대)</div>
+      <div class="chart-box"><canvas id="chEnv"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">📏 생육 추이</div>
+      <div class="chart-sub">1·3·6동 평균 — 신장량(cm) 과 마디길이(cm)</div>
+      <div class="chart-box"><canvas id="chGrowth"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">💰 매출·지출·순수익</div>
+      <div class="chart-sub">막대 = 매출·지출(원) · 선 = 순수익(원)</div>
+      <div class="chart-box"><canvas id="chFin"></canvas></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">📦 10kg 박스 단가</div>
+      <div class="chart-sub">공판장 출하 평균 단가(원/박스)</div>
+      <div class="chart-box"><canvas id="chPrice"></canvas></div>
+    </div>
+
+    <div class="chart-empty" id="chartEmpty" style="display:none">선택한 기간에 기록이 없습니다.</div>
+  </div>
+
   <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
     <div class="modal">
       <div class="modal-top">
@@ -1142,16 +1273,18 @@
         <button class="modal-close" onclick="closeModal()">✕</button>
       </div>
       <div class="box-input-wrap">
-        <input type="number" inputmode="numeric" min="0" class="box-input" id="boxInput" placeholder="0">
-        <span class="unit">박스</span>
+        <input type="number" inputmode="numeric" min="0" class="box-input" id="boxInput" placeholder="0" oninput="updateModalPreview()">
+        <span class="unit">개</span>
       </div>
       <div class="quick-row">
-        <button class="quick-btn" onclick="addBoxes(-5)">-5</button>
-        <button class="quick-btn" onclick="addBoxes(-1)">-1</button>
-        <button class="quick-btn" onclick="addBoxes(1)">+1</button>
-        <button class="quick-btn" onclick="addBoxes(5)">+5</button>
+        <button class="quick-btn" onclick="addBoxes(-100)">-100</button>
+        <button class="quick-btn" onclick="addBoxes(-50)">-50</button>
+        <button class="quick-btn" onclick="addBoxes(-10)">-10</button>
         <button class="quick-btn" onclick="addBoxes(10)">+10</button>
+        <button class="quick-btn" onclick="addBoxes(50)">+50</button>
+        <button class="quick-btn" onclick="addBoxes(100)">+100</button>
       </div>
+      <div class="modal-hint" id="modalPreview"></div>
       <div class="modal-actions">
         <button class="btn-clear" onclick="submitHouse(true)">지우기</button>
         <button class="btn-save" id="saveBtn" onclick="submitHouse(false)">저장하기</button>
@@ -1159,10 +1292,17 @@
     </div>
   </div>
 
+  <script src="chart.umd.min.js"></script>
   <script>
     var API_URL = 'https://script.google.com/macros/s/AKfycbzw5D2Ekc-7Ai6jLlq_dOwsdO8PJqdK729cQwSTda3w663R538nbMQONCTjU1DP2-eYbQ/exec';
     var currentData = { date: '', houses: [null, null, null, null, null, null], total: 0, note: '' };
     var activeHouse = 1;
+    var TOTAL_PLANTS = 10000;      // 전체 주수 (6연동 1,200평 기준)
+    var BOX_FRUITS = 50;            // 10kg 박스 1개 환산 과수
+
+    function fmtNum(n) {
+      return (Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
 
     function getLocalToday() {
       var d = new Date();
@@ -1195,7 +1335,7 @@
 
     /* ================= 탭 전환 ================= */
     var activeTab = 'harvest';
-    var TAB_VIEWS = { harvest: 'viewHarvest', fert: 'viewFert', env: 'viewEnv', growth: 'viewGrowth', pest: 'viewPest', fin: 'viewFin', work: 'viewWork' };
+    var TAB_VIEWS = { harvest: 'viewHarvest', fert: 'viewFert', env: 'viewEnv', growth: 'viewGrowth', pest: 'viewPest', fin: 'viewFin', work: 'viewWork', chart: 'viewChart' };
 
     function switchTab(tab) {
       activeTab = tab;
@@ -1225,13 +1365,29 @@
       } else if (tab === 'work') {
         if (!document.getElementById('workDate').value) document.getElementById('workDate').value = getLocalToday();
         loadWork();
+      } else if (tab === 'chart') {
+        loadChart();
       }
       window.scrollTo(0, 0);
     }
 
-    /* ================= 수확량 탭 (기존 기능) ================= */
+    /* ================= 수확량 탭 ================= */
+    function renderHarvestRate(total) {
+      total = Number(total) || 0;
+      var rate = total / TOTAL_PLANTS * 100;
+      var perPlant = total / TOTAL_PLANTS;
+      document.getElementById('rateValue').textContent = rate.toFixed(1) + '%';
+      document.getElementById('rateTotal').textContent = fmtNum(total) + '개';
+      document.getElementById('rateSub').textContent = '전체 ' + fmtNum(TOTAL_PLANTS) + '주 기준';
+      document.getElementById('ratePerPlant').textContent = '주당 ' + perPlant.toFixed(2) + '개';
+      document.getElementById('rateBox').textContent = '≈ ' + (total / BOX_FRUITS).toFixed(1) + '박스(' + BOX_FRUITS + '개 기준)';
+      document.getElementById('rateFill').style.width = Math.min(100, rate / 30 * 100) + '%';
+    }
+
     function render() {
-      document.getElementById('totalBadge').textContent = '합계 ' + currentData.total + '박스';
+      var totalNow = currentData.total || 0;
+      document.getElementById('totalBadge').textContent = '오늘 총 ' + fmtNum(totalNow) + '개';
+      renderHarvestRate(totalNow);
       document.getElementById('noteInput').value = currentData.note || '';
 
       var grid = document.getElementById('houseGrid');
@@ -1246,7 +1402,7 @@
           '<div class="house-icon">' + (filled ? '✅' : '🏡') + '</div>' +
           '<div class="house-name">' + i + '동</div>' +
           '<div class="house-val' + (filled ? '' : ' empty') + '">' +
-            (filled ? (val + ' 박스') : '눌러서 입력') +
+            (filled ? (fmtNum(val) + '개') : '눌러서 입력') +
           '</div>';
         grid.appendChild(card);
       }
@@ -1281,6 +1437,7 @@
       var input = document.getElementById('boxInput');
       input.value = (val !== null && val !== undefined) ? val : '';
       document.getElementById('modalBackdrop').classList.add('open');
+      updateModalPreview();
       setTimeout(function() { input.focus(); }, 100);
     }
 
@@ -1296,6 +1453,17 @@
       var input = document.getElementById('boxInput');
       var cur = Number(input.value || 0);
       input.value = Math.max(0, cur + delta);
+      updateModalPreview();
+    }
+
+    function updateModalPreview() {
+      var el = document.getElementById('modalPreview');
+      if (!el) return;
+      var saved = currentData.houses[activeHouse - 1];
+      var base = (currentData.total || 0) - (Number(saved) || 0);
+      var typed = Number(document.getElementById('boxInput').value || 0);
+      var proj = base + typed;
+      el.textContent = '저장하면 총 ' + fmtNum(proj) + '개 · 수확률 ' + (proj / TOTAL_PLANTS * 100).toFixed(1) + '%';
     }
 
     async function submitHouse(isClear) {
@@ -1316,7 +1484,7 @@
         });
         render();
         closeModal();
-        showToast(activeHouse + '동 ' + (isClear ? '지움' : val + '박스 저장!'));
+        showToast(activeHouse + '동 ' + (isClear ? '지움' : fmtNum(val) + '개 저장!'));
       } catch (err) {
         showToast('저장 실패: ' + err.message);
       } finally {
@@ -2659,6 +2827,302 @@
       } catch (err) {
         showToast('삭제 실패: ' + err.message);
       }
+    }
+
+
+    /* ================= 📊 차트 탭 ================= */
+    var chartState = { days: 14, data: null, loading: false, charts: {} };
+
+    var C_H1 = '#2e7d32', C_H3 = '#1565c0', C_H6 = '#ef6c00';
+    var C_DAY = '#e53935', C_NIGHT = '#1e88e5', C_DIF = '#8e24aa', C_OIL = '#ffb300';
+    var C_REV = '#43a047', C_EXP = '#e53935', C_NET = '#1565c0', C_PRICE = '#fb8c00';
+    var C_BAR = 'rgba(102,187,106,0.78)', C_RATE = '#1b5e20';
+
+    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+    Chart.defaults.font.size = 10.5;
+    Chart.defaults.color = '#5f6b5b';
+
+    function setChartDays(days) {
+      chartState.days = days;
+      var btns = document.querySelectorAll('.period-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', Number(btns[i].getAttribute('data-days')) === days);
+      }
+      loadChart();
+    }
+
+    async function loadChart() {
+      if (chartState.loading) return;
+      chartState.loading = true;
+      var btn = document.getElementById('chartRefreshBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '불러오는 중…'; }
+      try {
+        var data = await callApi({ action: 'chart', days: chartState.days });
+        chartState.data = data;
+        renderCharts(data);
+      } catch (err) {
+        showToast('차트 불러오기 실패: ' + err.message);
+      }
+      chartState.loading = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🔄 새로고침'; }
+    }
+
+    function chartDayLabels(dates) {
+      return dates.map(function (d) { return Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)); });
+    }
+
+    function wonTick(v) {
+      if (!v) return '0';
+      return (v / 10000).toLocaleString('ko-KR') + '만';
+    }
+
+    function chartOptions(opt) {
+      opt = opt || {};
+      var scales = {
+        x: {
+          grid: { display: false },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: opt.maxTicks || 7, font: { size: 10 } }
+        },
+        y: {
+          beginAtZero: opt.yBeginZero !== false,
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          ticks: { font: { size: 10 }, callback: opt.yFmt || undefined },
+          title: opt.yTitle ? { display: true, text: opt.yTitle, font: { size: 10, weight: '700' }, color: '#98a595' } : undefined
+        }
+      };
+      if (opt.y1) {
+        scales.y1 = {
+          position: 'right',
+          beginAtZero: opt.y1BeginZero !== false,
+          grid: { drawOnChartArea: false },
+          ticks: { font: { size: 10 }, callback: opt.y1Fmt || undefined },
+          title: opt.y1Title ? { display: true, text: opt.y1Title, font: { size: 10, weight: '700' }, color: '#98a595' } : undefined
+        };
+      }
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 9, boxHeight: 9, usePointStyle: true, padding: 9, font: { size: 10 } } },
+          tooltip: { callbacks: opt.tooltip || {}, padding: 9, cornerRadius: 8 }
+        },
+        scales: scales
+      };
+    }
+
+    function makeChart(id, cfg) {
+      var el = document.getElementById(id);
+      if (!el || typeof Chart === 'undefined') return;
+      if (chartState.charts[id]) { chartState.charts[id].destroy(); delete chartState.charts[id]; }
+      chartState.charts[id] = new Chart(el.getContext('2d'), cfg);
+    }
+
+    function renderCharts(d) {
+      if (!d) return;
+      var dates = [], seen = {};
+      ['harvest', 'fert', 'env', 'growth', 'finance'].forEach(function (k) {
+        (d[k] || []).forEach(function (r) {
+          if (!seen[r.date]) { seen[r.date] = 1; dates.push(r.date); }
+        });
+      });
+      dates.sort();
+      var labels = chartDayLabels(dates);
+
+      document.getElementById('chartRangeBadge').textContent = '최근 ' + d.days + '일';
+      document.getElementById('chartRangeText').textContent =
+        d.from + ' ~ ' + d.to + ' · 기록 ' + dates.length + '일';
+      document.getElementById('chartEmpty').style.display = dates.length ? 'none' : 'block';
+
+      /* 1) 일별 총 수확량 + 수확률 */
+      var hMap = {};
+      (d.harvest || []).forEach(function (r) { hMap[r.date] = r; });
+      var totArr = dates.map(function (dt) { return hMap[dt] ? hMap[dt].total : null; });
+      var rateArr = totArr.map(function (t) { return t === null ? null : Math.round(t / TOTAL_PLANTS * 1000) / 10; });
+      makeChart('chHarvest', {
+        data: {
+          labels: labels,
+          datasets: [
+            { type: 'bar', label: '수확(개)', data: totArr, backgroundColor: C_BAR, borderRadius: 6, yAxisID: 'y', order: 2 },
+            { type: 'line', label: '수확률(%)', data: rateArr, borderColor: C_RATE, backgroundColor: C_RATE,
+              borderWidth: 2.5, tension: 0.35, pointRadius: 2.5, pointHoverRadius: 4, yAxisID: 'y1', order: 1, spanGaps: true }
+          ]
+        },
+        options: chartOptions({
+          yTitle: '개', y1: true, y1Title: '%', y1BeginZero: true,
+          tooltip: { label: function (ctx) {
+            if (ctx.dataset.yAxisID === 'y1') return ' 수확률 ' + ctx.parsed.y + '%';
+            return ' 수확 ' + fmtNum(ctx.parsed.y) + '개';
+          } }
+        })
+      });
+
+      /* 2) 동별 누적 */
+      var houseSum = [0, 0, 0, 0, 0, 0];
+      (d.harvest || []).forEach(function (r) {
+        for (var i = 0; i < 6; i++) houseSum[i] += (r.houses[i] || 0);
+      });
+      makeChart('chHouse', {
+        type: 'bar',
+        data: {
+          labels: ['1동', '2동', '3동', '4동', '5동', '6동'],
+          datasets: [{
+            label: '누적 수확(개)', data: houseSum,
+            backgroundColor: ['#2e7d32', '#388e3c', '#43a047', '#66bb6a', '#81c784', '#a5d6a7'],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: function (ctx) { return ' ' + fmtNum(ctx.parsed.x) + '개'; } }, padding: 9, cornerRadius: 8 }
+          },
+          scales: {
+            x: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { font: { size: 10 }, callback: function (v) { return fmtNum(v); } } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' } } }
+          }
+        }
+      });
+
+      /* 3) 배액률 (1·3·6동) */
+      var fertMap = {};
+      (d.fert || []).forEach(function (r) { fertMap[r.date + '_' + r.house] = r; });
+      var hColors = { '1': C_H1, '3': C_H3, '6': C_H6 };
+      var drainSets = ['1', '3', '6'].map(function (h) {
+        return {
+          label: h + '동', data: dates.map(function (dt) {
+            var r = fertMap[dt + '_' + h];
+            return r && r.drain_rate !== null ? r.drain_rate : null;
+          }),
+          borderColor: hColors[h], backgroundColor: hColors[h], borderWidth: 2.2,
+          tension: 0.32, pointRadius: 2.2, pointHoverRadius: 4, spanGaps: true
+        };
+      });
+      makeChart('chDrain', {
+        type: 'line',
+        data: { labels: labels, datasets: drainSets },
+        options: chartOptions({
+          yTitle: '%', yBeginZero: false, yFmt: function (v) { return v + '%'; },
+          tooltip: { label: function (ctx) { return ' ' + ctx.dataset.label + ' ' + (ctx.parsed.y === null ? '-' : ctx.parsed.y + '%'); } }
+        })
+      });
+
+      /* 4) 급액·배액 EC (3동 평균) */
+      var ecAgg = {};
+      (d.fert || []).forEach(function (r) {
+        if (!ecAgg[r.date]) ecAgg[r.date] = { s: [], d: [] };
+        if (r.supply_ec !== null && r.supply_ec !== undefined) ecAgg[r.date].s.push(r.supply_ec);
+        if (r.drain_ec !== null && r.drain_ec !== undefined) ecAgg[r.date].d.push(r.drain_ec);
+      });
+      function avg(a) { if (!a.length) return null; var t = 0; for (var i = 0; i < a.length; i++) t += a[i]; return Math.round(t / a.length * 100) / 100; }
+      var supArr = dates.map(function (dt) { return ecAgg[dt] ? avg(ecAgg[dt].s) : null; });
+      var drnArr = dates.map(function (dt) { return ecAgg[dt] ? avg(ecAgg[dt].d) : null; });
+      makeChart('chEc', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: '급액 EC', data: supArr, borderColor: '#43a047', backgroundColor: '#43a047', borderWidth: 2.2, tension: 0.3, pointRadius: 2.2, spanGaps: true },
+            { label: '배액 EC', data: drnArr, borderColor: '#1565c0', backgroundColor: '#1565c0', borderWidth: 2.2, tension: 0.3, pointRadius: 2.2, spanGaps: true, borderDash: [5, 3] }
+          ]
+        },
+        options: chartOptions({
+          yTitle: 'dS/m', yBeginZero: false, yFmt: function (v) { return v.toFixed(1); },
+          tooltip: { label: function (ctx) { return ' ' + ctx.dataset.label + ' ' + (ctx.parsed.y === null ? '-' : ctx.parsed.y.toFixed(2)); } }
+        })
+      });
+
+      /* 5) 환경·난방 */
+      var envMap = {};
+      (d.env || []).forEach(function (r) { envMap[r.date] = r; });
+      var dayArr = dates.map(function (dt) { return envMap[dt] ? envMap[dt].day_temp : null; });
+      var nightArr = dates.map(function (dt) { return envMap[dt] ? envMap[dt].night_temp : null; });
+      var difArr = dates.map(function (dt) {
+        var r = envMap[dt];
+        if (!r || r.day_temp === null || r.night_temp === null) return null;
+        return Math.round((r.day_temp - r.night_temp) * 10) / 10;
+      });
+      var oilArr = dates.map(function (dt) { return envMap[dt] ? envMap[dt].kerosene_l : null; });
+      makeChart('chEnv', {
+        data: {
+          labels: labels,
+          datasets: [
+            { type: 'bar', label: '등유(L)', data: oilArr, backgroundColor: 'rgba(255,179,0,0.45)', borderRadius: 4, yAxisID: 'y1', order: 3 },
+            { type: 'line', label: '주간(℃)', data: dayArr, borderColor: C_DAY, backgroundColor: C_DAY, borderWidth: 2.2, tension: 0.3, pointRadius: 2, yAxisID: 'y', order: 1, spanGaps: true },
+            { type: 'line', label: '야간(℃)', data: nightArr, borderColor: C_NIGHT, backgroundColor: C_NIGHT, borderWidth: 2.2, tension: 0.3, pointRadius: 2, yAxisID: 'y', order: 1, spanGaps: true },
+            { type: 'line', label: 'DIF(℃)', data: difArr, borderColor: C_DIF, backgroundColor: C_DIF, borderWidth: 1.8, borderDash: [4, 3], tension: 0.3, pointRadius: 0, yAxisID: 'y', order: 2, spanGaps: true }
+          ]
+        },
+        options: chartOptions({
+          yTitle: '℃', yBeginZero: false, y1: true, y1Title: 'L', y1BeginZero: true,
+          tooltip: { label: function (ctx) { return ' ' + ctx.dataset.label + ' ' + (ctx.parsed.y === null ? '-' : ctx.parsed.y); } }
+        })
+      });
+
+      /* 6) 생육 (1·3·6동 평균) */
+      var gAgg = {};
+      (d.growth || []).forEach(function (r) {
+        if (!gAgg[r.date]) gAgg[r.date] = { stem: [], inter: [] };
+        if (r.stem !== null) gAgg[r.date].stem.push(r.stem);
+        if (r.internode !== null) gAgg[r.date].inter.push(r.internode);
+      });
+      var stemArr = dates.map(function (dt) { return gAgg[dt] ? avg(gAgg[dt].stem) : null; });
+      var interArr = dates.map(function (dt) { return gAgg[dt] ? avg(gAgg[dt].inter) : null; });
+      makeChart('chGrowth', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: '신장량(cm)', data: stemArr, borderColor: '#2e7d32', backgroundColor: '#2e7d32', borderWidth: 2.4, tension: 0.3, pointRadius: 3, yAxisID: 'y', spanGaps: true },
+            { label: '마디길이(cm)', data: interArr, borderColor: '#ef6c00', backgroundColor: '#ef6c00', borderWidth: 2.2, tension: 0.3, pointRadius: 3, yAxisID: 'y1', spanGaps: true, borderDash: [5, 3] }
+          ]
+        },
+        options: chartOptions({
+          yTitle: '신장 cm', yBeginZero: false, y1: true, y1Title: '마디 cm', y1BeginZero: false,
+          tooltip: { label: function (ctx) { return ' ' + ctx.dataset.label + ' ' + (ctx.parsed.y === null ? '-' : ctx.parsed.y + 'cm'); } }
+        })
+      });
+
+      /* 7) 매출·지출·순수익 */
+      var fMap = {};
+      (d.finance || []).forEach(function (r) { fMap[r.date] = r; });
+      var revArr = dates.map(function (dt) { return fMap[dt] ? fMap[dt].revenue : null; });
+      var expArr = dates.map(function (dt) { return fMap[dt] ? fMap[dt].expense : null; });
+      var netArr = dates.map(function (dt) { return fMap[dt] ? fMap[dt].net : null; });
+      makeChart('chFin', {
+        data: {
+          labels: labels,
+          datasets: [
+            { type: 'bar', label: '매출', data: revArr, backgroundColor: 'rgba(67,160,71,0.78)', borderRadius: 5, yAxisID: 'y', order: 2 },
+            { type: 'bar', label: '지출', data: expArr, backgroundColor: 'rgba(229,57,53,0.72)', borderRadius: 5, yAxisID: 'y', order: 2 },
+            { type: 'line', label: '순수익', data: netArr, borderColor: C_NET, backgroundColor: C_NET, borderWidth: 2.2, tension: 0.3, pointRadius: 2, yAxisID: 'y1', order: 1, spanGaps: true }
+          ]
+        },
+        options: chartOptions({
+          yTitle: '원', yFmt: wonTick, y1: true, y1Title: '순수익', y1Fmt: wonTick, y1BeginZero: false,
+          tooltip: { label: function (ctx) { return ' ' + ctx.dataset.label + ' ' + fmtNum(ctx.parsed.y) + '원'; } }
+        })
+      });
+
+      /* 8) 10kg 박스 단가 */
+      var priceArr = dates.map(function (dt) { return fMap[dt] ? fMap[dt].unit_price : null; });
+      makeChart('chPrice', {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '평균 단가(원/박스)', data: priceArr, borderColor: C_PRICE, backgroundColor: 'rgba(251,140,0,0.15)',
+            borderWidth: 2.4, tension: 0.3, pointRadius: 3, fill: true, spanGaps: true
+          }]
+        },
+        options: chartOptions({
+          yTitle: '원', yBeginZero: false, yFmt: wonTick,
+          tooltip: { label: function (ctx) { return ' ' + fmtNum(ctx.parsed.y) + '원/박스'; } }
+        })
+      });
     }
 
     /* ================= 초기화 ================= */
