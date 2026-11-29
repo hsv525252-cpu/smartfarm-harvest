@@ -1,6 +1,6 @@
 {
-  "name": "스마트팜 1~6동 수확량",
-  "short_name": "수확량 입력",
+  "name": "스마트팜 오이 관리",
+  "short_name": "오이 관리",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
