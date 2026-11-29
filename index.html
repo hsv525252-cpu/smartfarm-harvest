@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>스마트팜 오이 관리 — 수확·급배액·환경·생육·방제·손익·작업·차트</title>
+  <title>스마트팜 오이 관리 — 수확·급배액·환경·생육·방제·손익·작업·공판장·차트</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -693,7 +693,7 @@
 
     /* ============== 🏛️ 공판장 시세 탭 ============== */
     .tabbar { flex-wrap: wrap; }
-    .tab { flex: 1 1 calc(20% - 6px); min-width: 0; font-size: 13px; padding: 10px 2px; white-space: nowrap; }
+    .tab { flex: 1 1 calc(20% - 6px); min-width: 0; font-size: 12px; padding: 9px 1px; white-space: nowrap; }
     .mk-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .mk-card {
       background: #fff; border-radius: 16px; padding: 13px 12px 12px;
@@ -1404,7 +1404,7 @@
 
     <div class="sec-label">월별 시세 <span class="guide-src">1~3등 평균 (원/10kg)</span></div>
     <div class="mk-list" id="marketList"><div class="empty-hint">시세를 불러오는 중…</div></div>
-    <div class="mk-source">출처: aT 도매시장 통합홈페이지 전국 공영도매시장 정산정보<br>등급 = 1등(특) · 2등(상) · 3등(보통) / 10kg 상자 · 월평균은 일별 정산 평균가의 단순평균</div>
+    <div class="mk-source">출처: aT 도매시장 통합홈페이지 전국 공영도매시장 정산정보<br>10kg 상자 · 등급 1등(특)·2등(상)·3등(보통) · 월평균 = 월 합계금액 ÷ 합계상자수 (물량가중)</div>
   </div>
 
   <div id="viewChart" style="display:none">
@@ -1619,6 +1619,11 @@
       ys.sort();
       return ys;
     }
+    function prevYmOf_(ym) {
+      var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1;
+      if (m < 1) { m = 12; y -= 1; }
+      return y + '-' + (m < 10 ? '0' + m : String(m));
+    }
     function mkFiltered(scope) {
       var months = marketState.months || [];
       var y = scope === 'chart' ? marketState.chartYear : marketState.year;
@@ -1698,10 +1703,14 @@
       }
 
       var last = months[months.length - 1];
-      var prev = months.length > 1 ? months[months.length - 2] : null;
-      var prevYm = (Number(last.ym.slice(0, 4)) - 1) + last.ym.slice(4);
+      var prevYm = prevYmOf_(last.ym);
+      var prev = null;
       var lastYear = null;
-      all.forEach(function (m) { if (m.ym === prevYm) lastYear = m; });
+      var py = (Number(last.ym.slice(0, 4)) - 1) + last.ym.slice(4);
+      all.forEach(function (m) {
+        if (m.ym === prevYm) prev = m;
+        if (m.ym === py) lastYear = m;
+      });
 
       if (badge) badge.textContent = months.length + '개월';
       if (rangeEl) rangeEl.textContent = months[0].ym + ' ~ ' + last.ym + ' · ' + months.length + '개월 · 원/10kg';
