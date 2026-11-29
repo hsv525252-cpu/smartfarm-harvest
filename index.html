@@ -685,6 +685,54 @@
     .chart-box { position: relative; height: 212px; }
     .chart-box.tall { height: 246px; }
     .chart-empty { text-align: center; font-size: 13px; font-weight: 700; color: #98a595; padding: 26px 0 30px; }
+
+    /* ============== 📏 생육 탭 (표준 항목·가이드) ============== */
+    .gr-section {
+      background: #fff; border-radius: 16px; padding: 12px 14px;
+      margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .gr-section > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 900; color: #33402f;
+    }
+    .gr-section > summary::-webkit-details-marker { display: none; }
+    .gr-section > summary::after { content: '▾'; margin-left: auto; color: #8a9a86; font-size: 12px; }
+    .gr-section[open] > summary::after { content: '▴'; }
+    .gr-count {
+      font-size: 11.5px; font-weight: 800; color: #7d8f79;
+      background: #eef3eb; border-radius: 999px; padding: 2px 8px;
+    }
+    .gr-body { margin-top: 11px; }
+    .gr-body .f-grid { margin-bottom: 10px; }
+    .gr-body .f-grid:last-child { margin-bottom: 2px; }
+    .f-tip {
+      display: block; font-style: normal; font-size: 10.5px; font-weight: 600;
+      color: #97a493; line-height: 1.35;
+    }
+    .sex-row { display: flex; gap: 6px; }
+    .sex-btn {
+      flex: 1; border: 1.5px solid #dce5d8; background: #fbfdfa; border-radius: 10px;
+      padding: 10px 4px; font-size: 13px; font-weight: 800; color: #5b6f57; cursor: pointer;
+    }
+    .sex-btn.active { border-color: #6a1b9a; background: #f3e7f8; color: #4a148c; }
+    .guide-card {
+      background: #fff; border: 1.5px solid #cfe3c8; border-radius: 16px; padding: 12px 14px;
+      margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .guide-card > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      font-size: 13.5px; font-weight: 900; color: #1b5e20;
+    }
+    .guide-card > summary::-webkit-details-marker { display: none; }
+    .guide-card > summary::after {
+      content: '펼치기 ▾'; margin-left: auto; font-size: 11px; font-weight: 800; color: #6b8a64;
+    }
+    .guide-card[open] > summary::after { content: '접기 ▴'; }
+    .guide-src { font-size: 10.5px; font-weight: 700; color: #8aa383; }
+    .guide-body { margin-top: 10px; }
+    .guide-h { font-size: 12.5px; font-weight: 900; color: #2e7d32; margin: 10px 0 4px; }
+    .guide-h:first-child { margin-top: 0; }
+    .guide-p { font-size: 12px; font-weight: 600; color: #4d5c49; line-height: 1.62; }
   </style>
 </head>
 <body>
@@ -896,7 +944,7 @@
       <button class="date-btn" onclick="shiftGrowthDate(1)">›</button>
     </div>
 
-    <div class="sec-label">표본 동</div>
+    <div class="sec-label">표본 동 (1·3·6동)</div>
     <div class="chip-row" id="growthHouseChips">
       <button class="chip" data-house="1" onclick="selectGrowthHouse('1')">1동</button>
       <button class="chip" data-house="3" onclick="selectGrowthHouse('3')">3동</button>
@@ -904,23 +952,116 @@
       <button class="chip" data-house="전체" onclick="selectGrowthHouse('전체')">전체</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">📏 생육 수치</div>
-      <div class="f-grid">
-        <div class="f-field"><span>주간 신장량 cm</span><input type="text" inputmode="decimal" class="in-input" id="grStem" placeholder="0" oninput="onGrowthInput()"></div>
-        <div class="f-field"><span>엽수</span><input type="text" inputmode="decimal" class="in-input" id="grLeaves" placeholder="0" oninput="onGrowthInput()"></div>
-        <div class="f-field"><span>경경 mm</span><input type="text" inputmode="decimal" class="in-input" id="grStemDia" placeholder="0.0" oninput="onGrowthInput()"></div>
-      </div>
-      <div class="f-grid">
-        <div class="f-field"><span>마디길이 cm</span><input type="text" inputmode="decimal" class="in-input" id="grInternode" placeholder="0.0" oninput="onGrowthInput()"></div>
-        <div class="f-field"><span>개화위치 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFlowerPos" placeholder="0" oninput="onGrowthInput()"></div>
-        <div class="f-field"><span>착과수</span><input type="text" inputmode="decimal" class="in-input" id="grFruitSet" placeholder="0" oninput="onGrowthInput()"></div>
-      </div>
-      <div class="f-grid c2">
-        <div class="f-field"><span>초장 cm</span><input type="text" inputmode="decimal" class="in-input" id="grPlantH" placeholder="0" oninput="onGrowthInput()"></div>
-        <div class="f-field"><span>비고</span><input type="text" class="txt-input" id="grNote" placeholder="예: 3동 하위엽 황화"></div>
-      </div>
+    <div class="sec-label">구분 (조사한 가지)</div>
+    <div class="chip-row" id="growthKindChips">
+      <button class="chip active" data-kind="본주" onclick="selectGrowthKind('본주')">본주</button>
+      <button class="chip" data-kind="아들주" onclick="selectGrowthKind('아들주')">아들주(측지)</button>
     </div>
+
+    <details class="guide-card" id="growthGuide">
+      <summary>📖 오이 생육조사 요령 <span class="guide-src">충북농기원·농진청 기준</span></summary>
+      <div class="guide-body">
+        <div class="guide-h">🧰 준비물</div>
+        <div class="guide-p">방제복(동 이동 시 교차오염 방지) · 줄자 · 버니어 캘리퍼스 · 엽록소측정기(SPAD) · 전자저울 · 기록용 앱</div>
+
+        <div class="guide-h">📍 표본과 조사 주기</div>
+        <div class="guide-p">1·3·6동에서 세력이 다른 대표 주를 3~5주 정해 표시 끈을 묶고, 매번 같은 개체를 잽니다. 주 1회 같은 요일·같은 시간대(오전, 관수 직후는 피함)에 조사하세요.</div>
+
+        <div class="guide-h">① 줄기·생장</div>
+        <div class="guide-p">
+          <b>초장</b> — 배지 표면부터 생장점까지. 초기에는 줄자를 곧게 대어 직선으로, 덩굴이 유인선을 타고 길어지면 지난 조사 이후 늘어난 마디의 절간장을 합해 더합니다.<br>
+          <b>주간 신장량</b> — 지난 조사(보통 7일 전) 초장과의 차이. 조사 날짜를 일정하게 맞춰야 값이 흔들리지 않습니다.<br>
+          <b>생장점 길이</b> — 생장점(봉오리) 끝에서 가장 어린 잎이 갈라지는 지점까지. 줄자 끝을 살짝 띄워 잎을 누르지 않게 잽니다.<br>
+          <b>마디수</b> — 배지 표면부터 생장점까지, 절간장이 2cm 이상 자란 마디만 셉니다(2cm 미만은 세지 않음).<br>
+          <b>절간장(마디길이)</b> — 조사 잎이 달린 마디의 절간을 줄기 굴곡에 밀착해 측정, 소수 1자리. 굽은 줄기는 마디 중간을 기준으로 합니다.<br>
+          <b>줄기 직경(경경)</b> — 측정한 잎 2cm 아래를 캘리퍼스로 잽니다. 같은 방향에서 2~3회 재어 평균, 소수 2자리(mm).
+        </div>
+
+        <div class="guide-h">② 잎·엽록소</div>
+        <div class="guide-p">
+          <b>엽수</b> — 완전히 펼쳐져 길이 3cm 이상인 잎만 셉니다.<br>
+          <b>엽장·엽폭·엽록소</b> — 생장점 아래 <b>10번째 마디의 잎</b>을 기준으로 잽니다. 엽장은 잎자루부터 잎끝까지, 엽폭은 가장 넓은 곳.<br>
+          <b>엽록소(SPAD)</b> — 같은 잎에서 굵은 엽맥을 피해 3~4회 측정한 평균값.
+        </div>
+
+        <div class="guide-h">③ 꽃·열매·수확과</div>
+        <div class="guide-p">
+          <b>꽃</b> — 표본 주에 열매가 달린 암꽃이 있으면 1, 수꽃뿐이거나 아직 피지 않았으면 0.<br>
+          <b>개화위치</b> — 생장점에서 가장 위쪽 개화 화방까지의 거리(cm). 적정 40~55cm.<br>
+          <b>열매</b> — 성숙과는 길이 15cm 이상, 미성숙과는 5~15cm, 비품·기형은 초기에 병들거나 기형으로 자란 열매. 열매수 = 성숙과+미성숙과, 착과수 = 열매수+비품(앱이 자동 합계).<br>
+          <b>과장</b> — 10cm 미만은 직선만 잽니다. 10cm 이상은 직선(꼭지~끝 곧게)과 바깥 곡선(굽은 바깥면을 따라)을 함께 기록.<br>
+          <b>과폭</b> — 백다다기는 꼭지부터 2/3 지점, 취청은 1/2 지점에서 캘리퍼스로.<br>
+          <b>수확과 평균 과중</b> — 직선 24cm 이상 수확과를 저울 0점 확인 후 3~5개 재어 평균(g).
+        </div>
+
+        <div class="guide-h">✍️ 기록 요령</div>
+        <div class="guide-p">모든 칸을 채우지 않아도 저장됩니다. 매주 같은 항목만 반복해도 추세가 보이니, 잴 수 있는 것부터 채우고 비고에 특이사항을 남기세요. 진단 카드는 입력값이 있는 항목만 판정합니다.</div>
+      </div>
+    </details>
+
+    <details class="gr-section" open>
+      <summary>① 줄기·생장 <span class="gr-count" id="grCount1">0/6</span></summary>
+      <div class="gr-body">
+        <div class="f-grid">
+          <div class="f-field"><span>초장 cm</span><input type="text" inputmode="decimal" class="in-input" id="grPlantH" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">배지면~생장점, 줄자 직선</em></div>
+          <div class="f-field"><span>주간 신장량 cm</span><input type="text" inputmode="decimal" class="in-input" id="grStem" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">지난 조사(7일 전) 초장과의 차이</em></div>
+          <div class="f-field"><span>생장점 길이 cm</span><input type="text" inputmode="decimal" class="in-input" id="grTipLen" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">줄자를 살짝 띄워 측정</em></div>
+        </div>
+        <div class="f-grid">
+          <div class="f-field"><span>마디수</span><input type="text" inputmode="decimal" class="in-input" id="grNodeCnt" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">절간장 2cm 이상만</em></div>
+          <div class="f-field"><span>절간장(마디길이) cm</span><input type="text" inputmode="decimal" class="in-input" id="grInternode" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">줄기 굴곡에 밀착, 소수 1자리</em></div>
+          <div class="f-field"><span>줄기 직경(경경) mm</span><input type="text" inputmode="decimal" class="in-input" id="grStemDia" placeholder="0.00" oninput="onGrowthInput()"><em class="f-tip">측정 잎 2cm 아래, 소수 2자리</em></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="gr-section" open>
+      <summary>② 잎·엽록소 <span class="gr-count" id="grCount2">0/4</span></summary>
+      <div class="gr-body">
+        <div class="f-grid">
+          <div class="f-field"><span>엽수</span><input type="text" inputmode="decimal" class="in-input" id="grLeaves" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">3cm 이상 완전 전개엽</em></div>
+          <div class="f-field"><span>엽장 cm</span><input type="text" inputmode="decimal" class="in-input" id="grLeafLen" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">생장점 아래 10번째 잎</em></div>
+          <div class="f-field"><span>엽폭 cm</span><input type="text" inputmode="decimal" class="in-input" id="grLeafW" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">같은 잎 가장 넓은 곳</em></div>
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>엽록소 SPAD</span><input type="text" inputmode="decimal" class="in-input" id="grSpad" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">엽맥 피해 3~4회 평균</em></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="gr-section" open>
+      <summary>③ 꽃·열매·수확과 <span class="gr-count" id="grCount3">0/10</span></summary>
+      <div class="gr-body">
+        <div class="f-grid c2">
+          <div class="f-field"><span>개화위치 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFlowerPos" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">생장점~가장 위 개화화방 (적정 40~55)</em></div>
+          <div class="f-field">
+            <span>꽃 (암꽃 1 / 수꽃 0)</span>
+            <div class="sex-row">
+              <button type="button" class="sex-btn" id="grSex1" onclick="setGrowthSex(1)">암꽃 1</button>
+              <button type="button" class="sex-btn" id="grSex0" onclick="setGrowthSex(0)">수꽃 0</button>
+            </div>
+            <em class="f-tip">열매 달린 암꽃 있으면 1</em>
+          </div>
+        </div>
+        <div class="f-grid">
+          <div class="f-field"><span>성숙과 (15cm↑)</span><input type="text" inputmode="decimal" class="in-input" id="grRipe" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">길이 15cm 이상</em></div>
+          <div class="f-field"><span>미성숙과 (5~15cm)</span><input type="text" inputmode="decimal" class="in-input" id="grUnripe" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">길이 5~15cm</em></div>
+          <div class="f-field"><span>비품·기형</span><input type="text" inputmode="decimal" class="in-input" id="grCull" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">초기 병든·기형 열매</em></div>
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>착과수</span><input type="text" inputmode="decimal" class="in-input" id="grFruitSet" placeholder="0" oninput="onGrowthInput()"><em class="f-tip" id="grFruitSetAuto">자동 합계 —</em></div>
+        </div>
+        <div class="f-grid">
+          <div class="f-field"><span>과장 직선 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFruitLen" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">꼭지~끝, 10cm 미만은 이것만</em></div>
+          <div class="f-field"><span>과장 곡선 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFruitCurve" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">10cm↑ 바깥 곡선 따라</em></div>
+          <div class="f-field"><span>과폭 cm</span><input type="text" inputmode="decimal" class="in-input" id="grFruitW" placeholder="0.0" oninput="onGrowthInput()"><em class="f-tip">백다다기 꼭지 2/3 지점</em></div>
+        </div>
+        <div class="f-grid c2">
+          <div class="f-field"><span>수확과 평균 과중 g</span><input type="text" inputmode="decimal" class="in-input" id="grFruitWt" placeholder="0" oninput="onGrowthInput()"><em class="f-tip">직선 24cm↑ 수확과, 저울 0점 확인</em></div>
+          <div class="f-field"><span>비고</span><input type="text" class="txt-input" id="grNote" placeholder="예: 3동 하위엽 황화"></div>
+        </div>
+      </div>
+    </details>
 
     <div class="diag-card" id="growthDiagCard">
       <div class="diag-head">
@@ -2140,37 +2281,94 @@
 
     /* ================= 📏 생육조사 ================= */
     var GROWTH_HOUSES = ['1', '3', '6', '전체'];
-    var growthState = { date: '', house: '1', records: [], last: null };
+    var GROWTH_NUM = [
+      ['grPlantH', 'plant_h'], ['grStem', 'stem'], ['grTipLen', 'tip_len'], ['grNodeCnt', 'node_cnt'],
+      ['grInternode', 'internode'], ['grStemDia', 'stem_dia'],
+      ['grLeaves', 'leaves'], ['grLeafLen', 'leaf_len'], ['grLeafW', 'leaf_w'], ['grSpad', 'spad'],
+      ['grFlowerPos', 'flower_pos'], ['grRipe', 'ripe_cnt'], ['grUnripe', 'unripe_cnt'], ['grCull', 'cull_cnt'],
+      ['grFruitSet', 'fruit_set'], ['grFruitLen', 'fruit_len'], ['grFruitCurve', 'fruit_curve'],
+      ['grFruitW', 'fruit_width'], ['grFruitWt', 'fruit_wt']
+    ];
+    var GROWTH_SECTIONS = {
+      grCount1: ['grPlantH', 'grStem', 'grTipLen', 'grNodeCnt', 'grInternode', 'grStemDia'],
+      grCount2: ['grLeaves', 'grLeafLen', 'grLeafW', 'grSpad'],
+      grCount3: ['grFlowerPos', 'grSex', 'grRipe', 'grUnripe', 'grCull', 'grFruitSet', 'grFruitLen', 'grFruitCurve', 'grFruitW', 'grFruitWt']
+    };
+    var growthState = { date: '', house: '1', kind: '본주', sex: null, fruitSum: null, records: [], last: null };
 
-    function growthFindRec(h) {
+    function growthFindRec(h, kind) {
+      kind = kind || growthState.kind;
       for (var i = 0; i < growthState.records.length; i++) {
-        if (String(growthState.records[i].house) === String(h)) return growthState.records[i];
+        var r = growthState.records[i];
+        if (String(r.house) !== String(h)) continue;
+        if ((r.kind || '본주') !== kind) continue;
+        return r;
       }
       return null;
+    }
+    function growthHasHouse(h) {
+      for (var i = 0; i < growthState.records.length; i++) {
+        if (String(growthState.records[i].house) === String(h)) return true;
+      }
+      return false;
     }
     function renderGrowthChips() {
       var chips = document.querySelectorAll('#growthHouseChips .chip');
       for (var i = 0; i < chips.length; i++) {
         var h = chips[i].getAttribute('data-house');
         chips[i].classList.toggle('active', h === growthState.house);
-        var has = growthFindRec(h);
-        chips[i].textContent = (h === '전체' ? '전체' : h + '동') + (has ? ' ✅' : '');
+        chips[i].textContent = (h === '전체' ? '전체' : h + '동') + (growthHasHouse(h) ? ' ✅' : '');
       }
-      document.getElementById('growthHouseBadge').textContent = growthState.house === '전체' ? '전체' : growthState.house + '동';
+      var kinds = document.querySelectorAll('#growthKindChips .chip');
+      for (var j = 0; j < kinds.length; j++) {
+        var kk = kinds[j].getAttribute('data-kind');
+        kinds[j].classList.toggle('active', kk === growthState.kind);
+        kinds[j].textContent = (kk === '아들주' ? '아들주(측지)' : '본주') + (growthFindRec(growthState.house, kk) ? ' ✅' : '');
+      }
+      document.getElementById('growthHouseBadge').textContent =
+        (growthState.house === '전체' ? '전체' : growthState.house + '동') + ' · ' + growthState.kind;
+    }
+    function renderGrowthSex() {
+      var b1 = document.getElementById('grSex1'), b0 = document.getElementById('grSex0');
+      if (b1) b1.classList.toggle('active', growthState.sex === 1);
+      if (b0) b0.classList.toggle('active', growthState.sex === 0);
+    }
+    function setGrowthSex(v) {
+      growthState.sex = (growthState.sex === v) ? null : v;
+      renderGrowthSex();
+      onGrowthInput();
     }
     function setGrowthInputs(rec) {
       rec = rec || {};
-      setVal('grStem', rec.stem); setVal('grLeaves', rec.leaves); setVal('grStemDia', rec.stem_dia);
-      setVal('grInternode', rec.internode); setVal('grFlowerPos', rec.flower_pos);
-      setVal('grFruitSet', rec.fruit_set); setVal('grPlantH', rec.plant_h);
+      for (var i = 0; i < GROWTH_NUM.length; i++) setVal(GROWTH_NUM[i][0], rec[GROWTH_NUM[i][1]]);
       setVal('grNote', rec.note || '');
+      growthState.sex = (rec.flower_sex === 0 || rec.flower_sex === 1) ? Number(rec.flower_sex) : null;
+      renderGrowthSex();
     }
     function readGrowthInputs() {
-      return {
-        stem: numVal('grStem'), leaves: numVal('grLeaves'), stem_dia: numVal('grStemDia'),
-        internode: numVal('grInternode'), flower_pos: numVal('grFlowerPos'),
-        fruit_set: numVal('grFruitSet'), plant_h: numVal('grPlantH')
-      };
+      var v = {};
+      for (var i = 0; i < GROWTH_NUM.length; i++) v[GROWTH_NUM[i][1]] = numVal(GROWTH_NUM[i][0]);
+      v.flower_sex = growthState.sex;
+      return v;
+    }
+    function growthFruitSum(v) {
+      var keys = ['ripe_cnt', 'unripe_cnt', 'cull_cnt'];
+      var sum = 0, any = false;
+      for (var i = 0; i < keys.length; i++) {
+        if (v[keys[i]] !== null) { sum += v[keys[i]]; any = true; }
+      }
+      return any ? Math.round(sum * 10) / 10 : null;
+    }
+    function updateGrowthCounts() {
+      for (var id in GROWTH_SECTIONS) {
+        var keys = GROWTH_SECTIONS[id], filled = 0;
+        for (var i = 0; i < keys.length; i++) {
+          if (keys[i] === 'grSex') { if (growthState.sex !== null) filled++; continue; }
+          if (numVal(keys[i]) !== null) filled++;
+        }
+        var el = document.getElementById(id);
+        if (el) el.textContent = filled + '/' + keys.length;
+      }
     }
     function growthDiagnose(v) {
       var b = diagBuilder();
@@ -2183,17 +2381,17 @@
 
       /* 경경 */
       if (v.stem_dia === null) {
-        b.add('warn', '경경 — 미입력', '줄기 굵기(경경)는 영양생장의 바로미터입니다. 생장점 아래 10마디 부근을 캘리퍼스로 재서 넣어주세요. 적정 7.5~9.5mm.');
+        b.add('warn', '경경 — 미입력', '줄기 굵기(경경)는 영양생장의 바로미터입니다. 측정한 잎 2cm 아래를 캘리퍼스로 재서 넣어주세요. 적정 7.5~9.5mm.');
       } else if (v.stem_dia < 7.0) {
-        b.add('bad', '경경 ' + fmt1(v.stem_dia) + 'mm — 세력 저하', '줄기가 가늘고 세력이 떨어졌습니다. 뿌리 활력·배지 EC·급액량을 확인하고, 급액 EC를 0.2 낮추고 야간온도를 1℃ 올려 영양생장을 회복시키세요. 착과가 많다면 1~2개 적과하세요.');
+        b.add('bad', '경경 ' + fmt2(v.stem_dia) + 'mm — 세력 저하', '줄기가 가늘고 세력이 떨어졌습니다. 뿌리 활력·배지 EC·급액량을 확인하고, 급액 EC를 0.2 낮추고 야간온도를 1℃ 올려 영양생장을 회복시키세요. 착과가 많다면 1~2개 적과하세요.');
       } else if (v.stem_dia < 7.5) {
-        b.add('warn', '경경 ' + fmt1(v.stem_dia) + 'mm — 다소 가늘음 (적정 7.5~9.5)', '생식생장 쪽으로 기울고 있습니다. 야간온도를 1℃ 올리고 급액 EC를 0.1~0.2 낮춰 세력을 보강하세요.');
+        b.add('warn', '경경 ' + fmt2(v.stem_dia) + 'mm — 다소 가늘음 (적정 7.5~9.5)', '생식생장 쪽으로 기울고 있습니다. 야간온도를 1℃ 올리고 급액 EC를 0.1~0.2 낮춰 세력을 보강하세요.');
       } else if (v.stem_dia <= 9.5) {
-        b.add('good', '경경 ' + fmt1(v.stem_dia) + 'mm — 적정 (7.5~9.5)', '줄기 굵기가 안정적이어서 양분 생산과 전류가 원활합니다.');
+        b.add('good', '경경 ' + fmt2(v.stem_dia) + 'mm — 적정 (7.5~9.5)', '줄기 굵기가 안정적이어서 양분 생산과 전류가 원활합니다.');
       } else if (v.stem_dia <= 10) {
-        b.add('warn', '경경 ' + fmt1(v.stem_dia) + 'mm — 다소 굵음', '영양생장 우세로 기울고 있습니다. 야간온도를 1℃ 낮추고 관수·질소 공급을 조금 줄여 착과로 힘을 돌리세요.');
+        b.add('warn', '경경 ' + fmt2(v.stem_dia) + 'mm — 다소 굵음', '영양생장 우세로 기울고 있습니다. 야간온도를 1℃ 낮추고 관수·질소 공급을 조금 줄여 착과로 힘을 돌리세요.');
       } else {
-        b.add('bad', '경경 ' + fmt1(v.stem_dia) + 'mm — 과번무 (영양생장 치우침)', '잎만 무성해지고 착과·과 비대가 밀립니다. 야간온도를 2℃ 낮추고(적정 DIF 유지), 급액 EC를 0.2~0.3 올리며 하위엽 적엽과 유인으로 통풍·광을 확보하세요.');
+        b.add('bad', '경경 ' + fmt2(v.stem_dia) + 'mm — 과번무 (영양생장 치우침)', '잎만 무성해지고 착과·과 비대가 밀립니다. 야간온도를 2℃ 낮추고(적정 DIF 유지), 급액 EC를 0.2~0.3 올리며 하위엽 적엽과 유인으로 통풍·광을 확보하세요.');
       }
 
       /* 개화위치 */
@@ -2239,6 +2437,78 @@
         }
       }
 
+      /* 생장점 길이 */
+      if (v.tip_len !== null) {
+        if (v.tip_len < 1.5) {
+          b.add('bad', '생장점 ' + fmt1(v.tip_len) + 'cm — 위축', '생장점 봉오리가 작아졌습니다. 뿌리 활력 저하·염류 장해·저온을 먼저 확인하고, 급액 EC를 낮추고 야간온도를 1℃ 올려주세요.');
+        } else if (v.tip_len < 2.0) {
+          b.add('warn', '생장점 ' + fmt1(v.tip_len) + 'cm — 다소 작음', '생장점이 작아지는 초기 신호입니다. 생장점이 큰 잎 두 장에 감싸인 봉오리 형태인지 확인하세요.');
+        } else if (v.tip_len <= 3.5) {
+          b.add('good', '생장점 ' + fmt1(v.tip_len) + 'cm — 적정', '생장점이 건강한 봉오리 형태입니다(참고 범위 2~3.5cm).');
+        } else {
+          b.add('warn', '생장점 ' + fmt1(v.tip_len) + 'cm — 늘어남', '생장점이 길게 늘어지면 도장 기미입니다. 야간온도 하향과 관수 조절로 초세를 눌러주세요.');
+        }
+      }
+
+      /* 마디수 vs 엽수 */
+      if (v.node_cnt !== null) {
+        if (v.leaves !== null && v.leaves < v.node_cnt - 2) {
+          b.add('warn', '마디수 ' + fmt1(v.node_cnt) + ' · 엽수 ' + fmt1(v.leaves) + ' — 엽수 부족', '마디수에 비해 잎이 적습니다. 하위엽 적엽이 많았거나 낙엽·병해로 잎이 빠졌을 수 있으니 광 투과와 병반을 확인하세요.');
+        } else {
+          b.add('good', '마디수 ' + fmt1(v.node_cnt) + ' — 기록', '마디수는 신장 속도의 기준입니다. 다음 조사와 비교해 주당 마디 증가가 일정한지 보세요.');
+        }
+      }
+
+      /* 엽록소 */
+      if (v.spad !== null) {
+        if (v.spad < 35) {
+          b.add('bad', '엽록소 SPAD ' + fmt1(v.spad) + ' — 낮음', '잎 색이 옅습니다. 질소·마그네슘 결핍, 뿌리 활력 저하, 과습·저온을 확인하세요. 같은 잎을 3~4회 재어 평균한 값으로 판단합니다.');
+        } else if (v.spad < 40) {
+          b.add('warn', '엽록소 SPAD ' + fmt1(v.spad) + ' — 다소 낮음', '광합성 능력이 떨어지는 구간입니다. 급액 EC·pH와 야간온도를 확인하고, 하위엽 황화가 번지는지 보세요.');
+        } else if (v.spad <= 50) {
+          b.add('good', '엽록소 SPAD ' + fmt1(v.spad) + ' — 양호', '성엽의 엽록소가 충분합니다(백다다기 성엽 참고 40~50).');
+        } else {
+          b.add('warn', '엽록소 SPAD ' + fmt1(v.spad) + ' — 높음', '질소 과다·도장과 함께 나타나기 쉽습니다. 경경·절간장이 함께 큰지 확인하세요.');
+        }
+      }
+
+      /* 꽃 */
+      if (v.flower_sex === 0) {
+        b.add('warn', '꽃 — 수꽃만/미개화 (0)', '표본 주에서 열매 달린 암꽃이 확인되지 않았습니다. 야간온도 13℃ 미만, 고온, 수분 부족, 질소 과다에서 암꽃 발생이 줄어듭니다.');
+      }
+
+      /* 열매·비품 */
+      if (v.ripe_cnt !== null || v.unripe_cnt !== null || v.cull_cnt !== null) {
+        var total = (v.ripe_cnt || 0) + (v.unripe_cnt || 0) + (v.cull_cnt || 0);
+        if (v.cull_cnt !== null && total > 0) {
+          var cullRate = Math.round(v.cull_cnt / total * 100);
+          if (cullRate >= 15) {
+            b.add('bad', '비품·기형 ' + fmt1(v.cull_cnt) + '개 (' + cullRate + '%) — 많음', '초기 병든 과·기형과가 많습니다. 온도 편차·수분 불균일·총채벌레·칼슘 부족을 확인하고 병든 과는 바로 제거하세요.');
+          } else if (cullRate >= 5) {
+            b.add('warn', '비품·기형 ' + cullRate + '% — 주의', '기형과가 조금씩 나오고 있습니다. 야간온도 편차와 관수 간격을 일정하게 맞춰주세요.');
+          }
+        }
+        if (v.unripe_cnt !== null && v.ripe_cnt !== null && v.unripe_cnt >= 3 && v.unripe_cnt > v.ripe_cnt * 2) {
+          b.add('warn', '미성숙과 ' + fmt1(v.unripe_cnt) + '개 — 수확 지연', '15cm 미만 과가 쌓여 있습니다. 수확 주기를 2~3일로 짧게 가져가 비대와 착과가 밀리지 않게 하세요.');
+        }
+      }
+
+      /* 과장·과폭·곡과 */
+      if (v.fruit_len !== null && v.fruit_width !== null && v.fruit_width > 0) {
+        var ratio = v.fruit_len / v.fruit_width;
+        if (v.fruit_len >= 15 && ratio > 10.5) {
+          b.add('warn', '과형 ' + fmt1(ratio) + ':1 — 세장과', '길이에 비해 폭이 좁습니다. EC가 높거나 수분·칼슘 공급이 부족할 때 나오기 쉬우니 급액 EC와 함수율을 확인하세요.');
+        } else if (v.fruit_len >= 15 && ratio < 7.2) {
+          b.add('warn', '과형 ' + fmt1(ratio) + ':1 — 짧고 굵음', '야간 저온이나 뿌리 활력 저하에서 짧은 과·곤봉과가 생깁니다. 야간온도와 배지 온도를 확인하세요.');
+        }
+      }
+      if (v.fruit_curve !== null && v.fruit_len !== null && (v.fruit_curve - v.fruit_len) >= 3) {
+        b.add('warn', '곡과 — 바깥곡선 ' + fmt1(v.fruit_curve - v.fruit_len) + 'cm 차이', '과가 많이 휘었습니다. 관수·양분 편차, 유인 방향, 온도 변화를 확인하고 착과 위치를 조정하세요.');
+      }
+      if (v.fruit_wt !== null && v.fruit_len !== null && v.fruit_len >= 24) {
+        b.add('good', '수확과 평균 ' + fmt1(v.fruit_wt) + 'g — 기록', '직선 24cm 이상 수확과의 평균 과중입니다. 과중은 절대값보다 추세가 중요하니 같은 동의 지난 조사와 비교하세요.');
+      }
+
       /* 착과수 */
       if (v.fruit_set !== null) {
         b.add('good', '착과수 ' + fmt1(v.fruit_set) + '개 — 기록', '표본 주당 착과수는 절대값보다 추세가 중요합니다. 같은 동의 지난 조사와 비교해 줄고 있으면 야간온도·수분·광 부족을 먼저 확인하세요.');
@@ -2248,9 +2518,9 @@
       if (v.stem_dia !== null && v.flower_pos !== null) {
         var vegWhy = [];
         var genWhy = [];
-        if (v.stem_dia > 9.5) vegWhy.push('경경 ' + fmt1(v.stem_dia) + 'mm');
+        if (v.stem_dia > 9.5) vegWhy.push('경경 ' + fmt2(v.stem_dia) + 'mm');
         if (v.flower_pos > 55) vegWhy.push('개화위치 ' + fmt1(v.flower_pos) + 'cm');
-        if (v.stem_dia < 7.5) genWhy.push('경경 ' + fmt1(v.stem_dia) + 'mm');
+        if (v.stem_dia < 7.5) genWhy.push('경경 ' + fmt2(v.stem_dia) + 'mm');
         if (v.flower_pos < 40) genWhy.push('개화위치 ' + fmt1(v.flower_pos) + 'cm');
         if (vegWhy.length > genWhy.length) {
           b.add('warn', '종합 — 영양생장 우세 (' + vegWhy.join(' · ') + ')', '적정 범위를 벗어난 지표만 보면 영양생장 쪽입니다. 야간온도를 1~2℃ 낮추고, 급액 EC 0.2 상향, 관수 간격 확대로 생식생장으로 전환하세요.');
@@ -2263,7 +2533,16 @@
       return b.result();
     }
     function onGrowthInput() {
-      var result = growthDiagnose(readGrowthInputs());
+      var v = readGrowthInputs();
+      var sum = growthFruitSum(v);
+      var hint = document.getElementById('grFruitSetAuto');
+      if (hint) hint.textContent = sum === null ? '자동 합계 —' : '자동 합계 ' + fmt1(sum) + ' (성숙+미성숙+비품)';
+      growthState.fruitSum = sum;
+      updateGrowthCounts();
+      var vd = {};
+      for (var k in v) vd[k] = v[k];
+      if (vd.fruit_set === null && sum !== null) vd.fruit_set = sum;
+      var result = growthDiagnose(vd);
       renderDiagBox('growthDiagCard', 'growthDiagOverall', 'growthDiagItems', result);
       growthState.last = result;
     }
@@ -2274,7 +2553,7 @@
         var data = await callApi({ action: 'growth_get', date: dateStr });
         growthState.records = data.records || [];
         renderGrowthChips();
-        setGrowthInputs(growthFindRec(growthState.house));
+        setGrowthInputs(growthFindRec(growthState.house, growthState.kind));
         onGrowthInput();
       } catch (err) {
         showToast('생육 불러오기 실패: ' + err.message);
@@ -2283,24 +2562,34 @@
     function selectGrowthHouse(h) {
       growthState.house = h;
       renderGrowthChips();
-      setGrowthInputs(growthFindRec(h));
+      setGrowthInputs(growthFindRec(h, growthState.kind));
+      onGrowthInput();
+    }
+    function selectGrowthKind(kind) {
+      growthState.kind = kind;
+      renderGrowthChips();
+      setGrowthInputs(growthFindRec(growthState.house, kind));
       onGrowthInput();
     }
     function shiftGrowthDate(delta) { shiftPicker('growthDate', delta, loadGrowth); }
     async function saveGrowth() {
       var btn = document.getElementById('growthSaveBtn');
       var v = readGrowthInputs();
+      if (v.fruit_set === null && growthState.fruitSum !== null) v.fruit_set = growthState.fruitSum;
       var result = growthState.last || growthDiagnose(v);
       var dateStr = textVal('growthDate') || getLocalToday();
       btn.disabled = true;
       btn.textContent = '저장 중...';
       try {
-        var p = { action: 'growth_save', date: dateStr, house: growthState.house, advice: adviceText(result), note: textVal('grNote') || '' };
+        var p = {
+          action: 'growth_save', date: dateStr, house: growthState.house, kind: growthState.kind,
+          advice: adviceText(result), note: textVal('grNote') || ''
+        };
         for (var k in v) p[k] = (v[k] === null ? '' : v[k]);
         var data = await callApi(p);
         growthState.records = data.records || growthState.records;
         renderGrowthChips();
-        showToast(growthState.house + ' 생육 저장 완료!');
+        showToast(growthState.house + ' ' + growthState.kind + ' 생육 저장 완료!');
       } catch (err) {
         showToast('저장 실패: ' + err.message);
       } finally {
@@ -2310,10 +2599,10 @@
     }
     async function clearGrowth() {
       var dateStr = textVal('growthDate') || getLocalToday();
-      if (!growthFindRec(growthState.house)) { showToast('지울 저장값이 없습니다'); return; }
-      if (!confirm(growthState.house + ' ' + dateStr + ' 생육 기록을 지울까요?')) return;
+      if (!growthFindRec(growthState.house, growthState.kind)) { showToast('지울 저장값이 없습니다'); return; }
+      if (!confirm(growthState.house + ' ' + growthState.kind + ' ' + dateStr + ' 생육 기록을 지울까요?')) return;
       try {
-        var data = await callApi({ action: 'growth_clear', date: dateStr, house: growthState.house });
+        var data = await callApi({ action: 'growth_clear', date: dateStr, house: growthState.house, kind: growthState.kind });
         growthState.records = data.records || [];
         renderGrowthChips();
         setGrowthInputs(null);
@@ -3154,6 +3443,7 @@
     workState.date = getLocalToday();
     finState.month = getLocalToday().slice(0, 7);
     renderGrowthChips();
+    renderGrowthSex();
     renderPestChips();
     renderFinChips();
     renderWorkChips();
