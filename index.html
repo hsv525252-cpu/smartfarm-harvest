@@ -16,10 +16,35 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      padding: 16px 16px 36px;
+      padding: 12px 16px 36px;
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       background: #f4f7f2;
       color: #1e291b;
+    }
+    .tabbar {
+      display: flex;
+      gap: 6px;
+      background: #e6ede3;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 11px 4px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #55704f;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab.active {
+      background: #fff;
+      color: #1b5e20;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.10);
     }
     .header {
       display: flex;
@@ -70,6 +95,7 @@
       text-align: center;
       color: #1e291b;
       outline: none;
+      min-width: 0;
     }
     .grid {
       display: grid;
@@ -138,6 +164,7 @@
       padding: 10px 12px;
       font-size: 15px;
       outline: none;
+      min-width: 0;
     }
     .note-save {
       border: none;
@@ -274,37 +301,310 @@
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 200;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; }
+
+    /* ============== 급액·배액 탭 ============== */
+    .sec-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #55704f;
+      margin: 0 2px 8px;
+    }
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1.5px solid #dce5d8;
+      background: #fff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #4a6347;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .chip.active {
+      border-color: #2e7d32;
+      background: #2e7d32;
+      color: #fff;
+    }
+    .chip.stage {
+      font-size: 13px;
+      padding: 9px 13px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #33402f;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-title .sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8a9a86;
+      margin-left: auto;
+    }
+    .in-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .in-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: #4a6347;
+    }
+    .in-tag.drain { color: #1565c0; }
+    .in-field { display: flex; flex-direction: column; gap: 3px; }
+    .in-field span {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8a9a86;
+    }
+    .in-input {
+      width: 100%;
+      border: 1.5px solid #dce5d8;
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      background: #fbfdfa;
+      min-width: 0;
+    }
+    .in-input:focus { border-color: #4caf50; background: #fff; }
+    .badge-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .calc-badge {
+      flex: 1;
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .calc-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8a9a86;
+      margin-bottom: 4px;
+    }
+    .calc-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1b5e20;
+    }
+    .calc-value.warn { color: #ef6c00; }
+    .calc-value.bad { color: #c62828; }
+    .calc-value.muted { color: #b3bfb0; font-size: 17px; }
+    .diag-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      margin-bottom: 14px;
+      border: 2px solid #e7eee4;
+    }
+    .diag-card.good { border-color: #a5d6a7; }
+    .diag-card.warn { border-color: #ffcc80; }
+    .diag-card.bad { border-color: #ef9a9a; }
+    .diag-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .diag-title { font-size: 15px; font-weight: 800; color: #1b5e20; }
+    .diag-badge {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .diag-badge.good { background: #e8f5e9; color: #2e7d32; }
+    .diag-badge.warn { background: #fff3e0; color: #e65100; }
+    .diag-badge.bad { background: #ffebee; color: #c62828; }
+    .diag-badge.none { background: #eceff1; color: #607d8b; }
+    .diag-item {
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #f7f9f5;
+      border-left: 4px solid #c8d6c3;
+    }
+    .diag-item:last-child { margin-bottom: 0; }
+    .diag-item.good { background: #f3fbf3; border-left-color: #4caf50; }
+    .diag-item.warn { background: #fffaf1; border-left-color: #ffa726; }
+    .diag-item.bad { background: #fff5f5; border-left-color: #e53935; }
+    .diag-item-label {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 3px;
+      color: #2b3a28;
+    }
+    .diag-item-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #45503f;
+    }
+    .fert-actions { display: flex; gap: 10px; margin-bottom: 12px; }
+    .fert-save-btn {
+      flex: 2;
+      border: none;
+      border-radius: 14px;
+      background: #1565c0;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 15px;
+      cursor: pointer;
+    }
+    .fert-save-btn:disabled { opacity: 0.6; }
+    .fert-clear-btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      background: #eceff1;
+      color: #546e7a;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 15px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="toast" id="toast">저장되었습니다</div>
 
-  <div class="header">
-    <div class="title">🥒 스마트팜 수확량</div>
-    <div class="total-badge" id="totalBadge">합계 0박스</div>
+  <div class="tabbar">
+    <button class="tab active" id="tabBtnHarvest" onclick="switchTab('harvest')">🥒 수확량</button>
+    <button class="tab" id="tabBtnFert" onclick="switchTab('fert')">💧 급액·배액</button>
   </div>
 
-  <div class="date-bar">
-    <button class="date-btn" onclick="shiftDate(-1)">‹</button>
-    <input type="date" class="date-input" id="datePicker" onchange="loadData()">
-    <button class="date-btn" onclick="shiftDate(1)">›</button>
-  </div>
-
-  <div class="grid" id="houseGrid"></div>
-
-  <div class="note-box">
-    <div class="note-label">오늘 비고 (특이사항)</div>
-    <div class="note-row">
-      <input type="text" class="note-input" id="noteInput" placeholder="예: 특품 위주, 내일 방제">
-      <button class="note-save" id="noteSaveBtn" onclick="onSaveNote()">저장</button>
+  <div id="viewHarvest">
+    <div class="header">
+      <div class="title">🥒 스마트팜 수확량</div>
+      <div class="total-badge" id="totalBadge">합계 0박스</div>
     </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftDate(-1)">‹</button>
+      <input type="date" class="date-input" id="datePicker" onchange="loadData()">
+      <button class="date-btn" onclick="shiftDate(1)">›</button>
+    </div>
+
+    <div class="grid" id="houseGrid"></div>
+
+    <div class="note-box">
+      <div class="note-label">오늘 비고 (특이사항)</div>
+      <div class="note-row">
+        <input type="text" class="note-input" id="noteInput" placeholder="예: 특품 위주, 내일 방제">
+        <button class="note-save" id="noteSaveBtn" onclick="onSaveNote()">저장</button>
+      </div>
+    </div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 전체 보기 ↗
+    </a>
   </div>
 
-  <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
-    📊 구글 시트 전체 보기 ↗
-  </a>
+  <div id="viewFert" style="display:none">
+    <div class="header">
+      <div class="title">💧 급액·배액</div>
+      <div class="total-badge" id="fertHouseBadge" style="background:#1565c0">1동 표본</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" onclick="shiftFertDate(-1)">‹</button>
+      <input type="date" class="date-input" id="fertDate" onchange="loadFert()">
+      <button class="date-btn" onclick="shiftFertDate(1)">›</button>
+    </div>
+
+    <div class="sec-label">표본 동 (1·3·6동)</div>
+    <div class="chip-row" id="fertHouseChips">
+      <button class="chip active" data-house="1" onclick="selectFertHouse('1')">1동</button>
+      <button class="chip" data-house="3" onclick="selectFertHouse('3')">3동</button>
+      <button class="chip" data-house="6" onclick="selectFertHouse('6')">6동</button>
+    </div>
+
+    <div class="sec-label">생육·계절 기준 (진단 기준값)</div>
+    <div class="chip-row" id="fertStageChips">
+      <button class="chip stage" data-stage="정식초기" onclick="selectFertStage('정식초기')">정식초기</button>
+      <button class="chip stage" data-stage="수확·동절기" onclick="selectFertStage('수확·동절기')">수확·동절기</button>
+      <button class="chip stage" data-stage="수확·봄가을" onclick="selectFertStage('수확·봄가을')">수확·봄가을</button>
+      <button class="chip stage" data-stage="수확·하절기" onclick="selectFertStage('수확·하절기')">수확·하절기</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 급액 / 💧 배액 <span class="sub" id="fertStageHint">수확·동절기 기준</span></div>
+      <div class="in-row">
+        <div class="in-tag">급액</div>
+        <div class="in-field"><span>급액량 mL</span><input type="text" inputmode="decimal" class="in-input" id="supplyMl" placeholder="0" oninput="onFertInput()"></div>
+        <div class="in-field"><span>EC dS/m</span><input type="text" inputmode="decimal" class="in-input" id="supplyEc" placeholder="0.0" oninput="onFertInput()"></div>
+        <div class="in-field"><span>pH</span><input type="text" inputmode="decimal" class="in-input" id="supplyPh" placeholder="0.0" oninput="onFertInput()"></div>
+      </div>
+      <div class="in-row">
+        <div class="in-tag drain">배액</div>
+        <div class="in-field"><span>배액량 mL</span><input type="text" inputmode="decimal" class="in-input" id="drainMl" placeholder="0" oninput="onFertInput()"></div>
+        <div class="in-field"><span>EC dS/m</span><input type="text" inputmode="decimal" class="in-input" id="drainEc" placeholder="0.0" oninput="onFertInput()"></div>
+        <div class="in-field"><span>pH</span><input type="text" inputmode="decimal" class="in-input" id="drainPh" placeholder="0.0" oninput="onFertInput()"></div>
+      </div>
+      <div class="note-row" style="margin-top:10px">
+        <input type="text" class="note-input" id="fertNote" placeholder="비고 (선택) 예: 1회 급액 30분, 야간 배액 없음">
+      </div>
+    </div>
+
+    <div class="badge-row">
+      <div class="calc-badge">
+        <div class="calc-label">배액률 (배액량 ÷ 급액량)</div>
+        <div class="calc-value muted" id="drainRateBadge">—</div>
+      </div>
+      <div class="calc-badge">
+        <div class="calc-label">EC 편차 (배액EC − 급액EC)</div>
+        <div class="calc-value muted" id="ecDiffBadge">—</div>
+      </div>
+    </div>
+
+    <div class="diag-card" id="diagCard">
+      <div class="diag-head">
+        <div class="diag-title">🩺 오이 컨설턴트 진단</div>
+        <div class="diag-badge" id="diagOverall">—</div>
+      </div>
+      <div id="diagItems"></div>
+    </div>
+
+    <div class="fert-actions">
+      <button class="fert-clear-btn" onclick="clearFert()">지우기</button>
+      <button class="fert-save-btn" id="fertSaveBtn" onclick="saveFert()">저장하기</button>
+    </div>
+
+    <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/1HeuQr7P22N33fdPrRV3fyNtVnyb467S-mSYIERRJb7o/edit" target="_blank" rel="noopener">
+      📊 구글 시트 「급액배액」 탭 보기 ↗
+    </a>
+  </div>
 
   <div class="modal-backdrop" id="modalBackdrop" onclick="closeModalOnBg(event)">
     <div class="modal">
@@ -364,6 +664,25 @@
       return json.data;
     }
 
+    /* ================= 탭 전환 ================= */
+    var activeTab = 'harvest';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('viewHarvest').style.display = (tab === 'harvest') ? 'block' : 'none';
+      document.getElementById('viewFert').style.display = (tab === 'fert') ? 'block' : 'none';
+      document.getElementById('tabBtnHarvest').classList.toggle('active', tab === 'harvest');
+      document.getElementById('tabBtnFert').classList.toggle('active', tab === 'fert');
+      if (tab === 'fert') {
+        if (!document.getElementById('fertDate').value) {
+          document.getElementById('fertDate').value = getLocalToday();
+        }
+        loadFert();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    /* ================= 수확량 탭 (기존 기능) ================= */
     function render() {
       document.getElementById('totalBadge').textContent = '합계 ' + currentData.total + '박스';
       document.getElementById('noteInput').value = currentData.note || '';
@@ -475,7 +794,364 @@
       }
     }
 
+    /* ================= 급액·배액 탭 ================= */
+    var FERT_HOUSES = ['1', '3', '6'];
+    var FERT_STAGES = {
+      '정식초기':     { drain: [15, 25], ec: [1.2, 1.6] },
+      '수확·동절기':  { drain: [15, 25], ec: [1.8, 2.2] },
+      '수확·봄가을':  { drain: [20, 30], ec: [1.6, 2.0] },
+      '수확·하절기':  { drain: [25, 35], ec: [1.4, 1.8] }
+    };
+    var fertState = {
+      date: '',
+      house: '1',
+      stage: '',
+      data: { '1': null, '3': null, '6': null }
+    };
+
+    function defaultFertStage() {
+      var m = new Date().getMonth() + 1;
+      if (m === 11 || m === 12 || m === 1 || m === 2) return '수확·동절기';
+      if (m >= 6 && m <= 8) return '수확·하절기';
+      return '수확·봄가을';
+    }
+
+    function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+    function fmt2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+    function signed2(n) { return (n >= 0 ? '+' : '') + fmt2(n); }
+    function numOrNull(v) {
+      if (v === null || v === undefined) return null;
+      var s = String(v).trim().replace(',', '.');
+      if (s === '') return null;
+      var n = Number(s);
+      return isNaN(n) ? null : n;
+    }
+    function readFertInputs() {
+      return {
+        supply_ml: numOrNull(document.getElementById('supplyMl').value),
+        supply_ec: numOrNull(document.getElementById('supplyEc').value),
+        supply_ph: numOrNull(document.getElementById('supplyPh').value),
+        drain_ml: numOrNull(document.getElementById('drainMl').value),
+        drain_ec: numOrNull(document.getElementById('drainEc').value),
+        drain_ph: numOrNull(document.getElementById('drainPh').value)
+      };
+    }
+
+    function setFertInputs(rec) {
+      rec = rec || {};
+      document.getElementById('supplyMl').value = (rec.supply_ml === null || rec.supply_ml === undefined) ? '' : rec.supply_ml;
+      document.getElementById('supplyEc').value = (rec.supply_ec === null || rec.supply_ec === undefined) ? '' : rec.supply_ec;
+      document.getElementById('supplyPh').value = (rec.supply_ph === null || rec.supply_ph === undefined) ? '' : rec.supply_ph;
+      document.getElementById('drainMl').value = (rec.drain_ml === null || rec.drain_ml === undefined) ? '' : rec.drain_ml;
+      document.getElementById('drainEc').value = (rec.drain_ec === null || rec.drain_ec === undefined) ? '' : rec.drain_ec;
+      document.getElementById('drainPh').value = (rec.drain_ph === null || rec.drain_ph === undefined) ? '' : rec.drain_ph;
+      document.getElementById('fertNote').value = rec.note || '';
+      if (rec.stage && FERT_STAGES[rec.stage]) {
+        fertState.stage = rec.stage;
+      }
+      renderFertChips();
+    }
+
+    function renderFertChips() {
+      var hChips = document.querySelectorAll('#fertHouseChips .chip');
+      for (var i = 0; i < hChips.length; i++) {
+        var h = hChips[i].getAttribute('data-house');
+        var rec = fertState.data[h];
+        hChips[i].classList.toggle('active', h === fertState.house);
+        hChips[i].textContent = h + '동' + (rec ? ' ✅' : '');
+      }
+      var sChips = document.querySelectorAll('#fertStageChips .chip');
+      for (var j = 0; j < sChips.length; j++) {
+        sChips[j].classList.toggle('active', sChips[j].getAttribute('data-stage') === fertState.stage);
+      }
+      var cfg = FERT_STAGES[fertState.stage];
+      document.getElementById('fertStageHint').textContent =
+        fertState.stage + ' 기준 · 배액률 ' + cfg.drain[0] + '~' + cfg.drain[1] + '% · 급액EC ' + cfg.ec[0] + '~' + cfg.ec[1];
+      document.getElementById('fertHouseBadge').textContent = fertState.house + '동 표본';
+    }
+
+    async function loadFert() {
+      var dateStr = document.getElementById('fertDate').value || getLocalToday();
+      fertState.date = dateStr;
+      try {
+        var data = await callApi({ action: 'fert_get', date: dateStr });
+        fertState.data = data.houses || { '1': null, '3': null, '6': null };
+        var rec = fertState.data[fertState.house];
+        if (rec && rec.stage) fertState.stage = rec.stage;
+        if (!fertState.stage) fertState.stage = defaultFertStage();
+        renderFertChips();
+        setFertInputs(rec);
+        onFertInput();
+      } catch (err) {
+        showToast('급액·배액 불러오기 실패: ' + err.message);
+      }
+    }
+
+    function selectFertHouse(h) {
+      fertState.house = h;
+      var rec = fertState.data[h];
+      if (rec && rec.stage) fertState.stage = rec.stage;
+      renderFertChips();
+      setFertInputs(rec);
+      onFertInput();
+    }
+
+    function selectFertStage(stage) {
+      fertState.stage = stage;
+      renderFertChips();
+      onFertInput();
+    }
+
+    function shiftFertDate(delta) {
+      var picker = document.getElementById('fertDate');
+      var parts = (picker.value || getLocalToday()).split('-');
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      d.setDate(d.getDate() + delta);
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, '0');
+      var day = String(d.getDate()).padStart(2, '0');
+      picker.value = y + '-' + m + '-' + day;
+      loadFert();
+    }
+
+    function diagnose(v) {
+      var cfg = FERT_STAGES[fertState.stage];
+      var stage = fertState.stage;
+      var items = [];
+      var level = 'good';
+
+      var hasAny = false;
+      for (var k in v) { if (v[k] !== null) { hasAny = true; break; } }
+      if (!hasAny) {
+        return {
+          level: 'none',
+          rate: null,
+          diff: null,
+          items: [{ level: 'warn', label: '입력 대기 — ' + stage + ' 기준',
+            text: '급액량·배액량을 넣으면 배액률이, 급액 EC·배액 EC를 넣으면 EC 편차가 계산됩니다. ' +
+              stage + ' 적정 배액률 ' + cfg.drain[0] + '~' + cfg.drain[1] + '%, 급액 EC ' + cfg.ec[0] + '~' + cfg.ec[1] + ', pH 5.5~6.2 기준으로 바로 진단해 드립니다.' }]
+        };
+      }
+
+      function add(lv, label, text) {
+        items.push({ level: lv, label: label, text: text });
+        if (lv === 'bad') level = 'bad';
+        else if (lv === 'warn' && level !== 'bad') level = 'warn';
+      }
+
+      /* 1) 배액률 */
+      var rate = null;
+      if (v.supply_ml !== null && v.supply_ml > 0 && v.drain_ml !== null) {
+        rate = v.drain_ml / v.supply_ml * 100;
+      }
+      var lo = cfg.drain[0], hi = cfg.drain[1];
+      if (rate === null) {
+        add('warn', '배액률 — 계산 대기', '급액량(mL)과 배액량(mL)을 넣으면 배액률을 바로 계산해 드립니다. ' + stage + ' 적정은 ' + lo + '~' + hi + '%입니다.');
+      } else if (rate < lo) {
+        var needMl = Math.round(v.supply_ml * lo / 100);
+        var gapMl = Math.max(0, needMl - v.drain_ml);
+        var def = fmt1(lo - rate);
+        var lv = (rate <= 10 || rate <= lo - 5) ? 'bad' : 'warn';
+        add(lv, '배액률 ' + fmt1(rate) + '% — 낮음 (적정 ' + lo + '~' + hi + '%)',
+          '적정보다 ' + def + '%p 낮습니다. 근권에 비료(염류)가 쌓여 뿌리 장해·생장 정지가 올 수 있어요. ' +
+          '지금 급액 ' + Math.round(v.supply_ml) + 'mL 기준으로는 배액이 ' + needMl + 'mL 이상 나와야 하는데 ' + Math.round(v.drain_ml) + 'mL뿐입니다(약 ' + gapMl + 'mL 부족). ' +
+          '① 1회 급액량을 ' + Math.round(gapMl / 3) + '~' + Math.round(gapMl / 2 + 1) + 'mL 늘리거나 ② 급액 횟수를 1~2회 추가하고, 급액 후 20~30분 내 배액이 떨어지는지 확인하세요.');
+      } else if (rate > hi) {
+        var over = fmt1(rate - hi);
+        var targetMl = Math.round(v.supply_ml * hi / 100);
+        var lv2 = (rate >= hi + 10) ? 'bad' : 'warn';
+        add(lv2, '배액률 ' + fmt1(rate) + '% — 높음 (적정 ' + lo + '~' + hi + '%)',
+          '적정보다 ' + over + '%p 높습니다. 양액 손실과 과습(뿌리 호흡 저하)·양분 용탈 우려가 있어요. ' +
+          '1회 급액량을 줄이거나 급액 간격을 늘려 배액을 ' + targetMl + 'mL(약 ' + hi + '%) 수준으로 맞춰주세요. 배지가 마르지 않는 선에서 조정하세요.');
+      } else {
+        add('good', '배액률 ' + fmt1(rate) + '% — 적정',
+          stage + ' 적정 ' + lo + '~' + hi + '% 범위 안입니다. 급액량과 배액량의 균형이 좋아 근권 염류 농도가 안정적으로 유지되고 있어요.');
+      }
+
+      /* 2) EC 편차 */
+      var diff = null;
+      if (v.drain_ec !== null && v.supply_ec !== null) diff = v.drain_ec - v.supply_ec;
+      if (diff === null) {
+        add('warn', 'EC 편차 — 계산 대기', '급액 EC와 배액 EC를 모두 넣으면 배액 EC − 급액 EC 편차로 양분 흡수 상태를 판정합니다.');
+      } else if (diff >= 0.5) {
+        var lv3 = diff >= 0.8 ? 'bad' : 'warn';
+        add(lv3, 'EC 편차 ' + signed2(diff) + ' — 비료 집적',
+          '배액 EC(' + fmt2(v.drain_ec) + ')가 급액 EC(' + fmt2(v.supply_ec) + ')보다 ' + fmt2(diff) + ' 높습니다. 배지 안에 비료가 쌓이고 있다는 신호예요. ' +
+          '급액 EC를 0.2~0.3 낮추거나(' + fmt2(v.supply_ec) + ' → ' + fmt2(v.supply_ec - 0.3) + '~' + fmt2(v.supply_ec - 0.2) + '), 배액률을 높여 배지 염류를 씻어내세요. 그래도 ' + signed2(diff) + '가 유지되면 관수량을 점검하세요.');
+      } else if (diff < -0.1) {
+        add('warn', 'EC 편차 ' + signed2(diff) + ' — 흡수 과다',
+          '배액 EC(' + fmt2(v.drain_ec) + ')가 급액 EC(' + fmt2(v.supply_ec) + ')보다 ' + fmt2(Math.abs(diff)) + ' 낮습니다. 작물이 비료를 강하게 빨아들이고 있어 결핍이 올 수 있어요. ' +
+          '급액 EC를 0.1~0.2 올려(' + fmt2(v.supply_ec) + ' → ' + fmt2(v.supply_ec + 0.1) + '~' + fmt2(v.supply_ec + 0.2) + ') 보고, 잎 색·생장점·과 비대를 함께 확인하세요.');
+      } else {
+        add('good', 'EC 편차 ' + signed2(diff) + ' — 균형',
+          '배액 EC ' + fmt2(v.drain_ec) + ', 급액 EC ' + fmt2(v.supply_ec) + '로 편차가 0~+0.4 범위입니다. 양액 공급과 작물 흡수가 아주 좋은 균형을 이루고 있어요.');
+      }
+
+      /* 3) 급액 EC 적정성 */
+      var eLo = cfg.ec[0], eHi = cfg.ec[1];
+      if (v.supply_ec === null) {
+        add('warn', '급액 EC — 미입력', stage + ' 권장 급액 EC는 ' + eLo + '~' + eHi + ' dS/m입니다.');
+      } else if (v.supply_ec < eLo) {
+        add('warn', '급액 EC ' + fmt2(v.supply_ec) + ' — 낮음 (권장 ' + eLo + '~' + eHi + ')',
+          stage + ' 권장보다 ' + fmt2(eLo - v.supply_ec) + ' 낮습니다. 생육이 약하거나 잎 색이 옅어지면 ' + eLo + '까지 올려주세요. 배액 EC 편차가 마이너스로 벌어지면 결핍 신호이니 함께 보세요.');
+      } else if (v.supply_ec > eHi) {
+        add('warn', '급액 EC ' + fmt2(v.supply_ec) + ' — 높음 (권장 ' + eLo + '~' + eHi + ')',
+          '권장보다 ' + fmt2(v.supply_ec - eHi) + ' 높습니다. 염류 스트레스로 잎 가장자리 마름·생장 정지가 올 수 있으니 ' + eHi + ' 이하로 낮추고 배액률을 확보하세요.');
+      } else {
+        add('good', '급액 EC ' + fmt2(v.supply_ec) + ' — 적정 (권장 ' + eLo + '~' + eHi + ')',
+          stage + ' 기준 급액 EC 범위에 맞습니다. 이 농도로 유지하면서 배액 EC 편차만 계속 확인하세요.');
+      }
+
+      /* 4) pH */
+      if (v.supply_ph === null) {
+        add('warn', 'pH — 미입력', '급액 pH 적정은 5.5~6.2, 배액 pH 적정은 5.5~6.5입니다.');
+      } else if (v.supply_ph < 5.2) {
+        add('bad', '급액 pH ' + fmt2(v.supply_ph) + ' — 강산성',
+          '5.2 미만은 뿌리 손상과 칼슘·마그네슘 흡수 저하가 생기는 구간입니다. 산 주입량을 줄여 5.5~6.2로 올려주세요. 배액 pH도 함께 확인하세요.');
+      } else if (v.supply_ph < 5.5) {
+        add('warn', '급액 pH ' + fmt2(v.supply_ph) + ' — 다소 산성',
+          '흡수는 되지만 뿌리 부담이 있는 구간(5.2~5.5)입니다. 5.6~6.0으로 조금 올려 주세요.');
+      } else if (v.supply_ph > 6.5) {
+        add('bad', '급액 pH ' + fmt2(v.supply_ph) + ' — 알칼리화',
+          '6.5 초과는 철·망간 등 미량원소 결핍이 나타나는 구간입니다. 산도 조절로 5.5~6.2에 맞추고, 새 잎 황화가 없는지 확인하세요.');
+      } else if (v.supply_ph > 6.2) {
+        add('warn', '급액 pH ' + fmt2(v.supply_ph) + ' — 다소 높음',
+          '권장 상한 6.2를 넘었습니다. 미량원소 결핍을 막기 위해 6.2 이하로 맞춰 주세요.');
+      } else {
+        add('good', '급액 pH ' + fmt2(v.supply_ph) + ' — 적정 (5.5~6.2)',
+          '급액 pH가 적정 범위 안입니다.');
+      }
+
+      if (v.drain_ph !== null) {
+        if (v.drain_ph < 5.2) {
+          add('bad', '배액 pH ' + fmt2(v.drain_ph) + ' — 이상 산성 (적정 5.5~6.5)',
+            '배액이 5.2 미만이면 뿌리 활력 저하나 과습·근권 이상을 의심해야 합니다. 배지 수분과 뿌리 상태를 확인하고, 급액 pH를 5.6 이상으로 올려보세요.');
+        } else if (v.drain_ph > 6.5) {
+          add('bad', '배액 pH ' + fmt2(v.drain_ph) + ' — 알칼리화 (적정 5.5~6.5)',
+            '배지가 알칼리로 기울면 철·망간·아연 결핍이 옵니다. 급액 pH를 낮추고(5.5~5.8) 배액률을 확보해 배지를 씻어내세요.');
+        } else if (v.drain_ph < 5.5 || v.drain_ph > 6.2) {
+          add('warn', '배액 pH ' + fmt2(v.drain_ph) + ' — 범위 끝단',
+            '배액 pH가 ' + (v.drain_ph < 5.5 ? '낮은' : '높은') + ' 쪽 끝에 있습니다. 급액 pH와 배액률을 조금만 조정하면 안정됩니다.');
+        } else {
+          add('good', '배액 pH ' + fmt2(v.drain_ph) + ' — 적정 (5.5~6.5)',
+            '배액 pH가 안정 범위입니다.');
+        }
+      }
+
+      return { level: level, items: items, rate: rate, diff: diff };
+    }
+
+    function renderDiagnosis(result) {
+      var card = document.getElementById('diagCard');
+      card.className = 'diag-card ' + result.level;
+      var badge = document.getElementById('diagOverall');
+      var map = { good: '🟢 양호', warn: '🟡 주의', bad: '🔴 조치 필요', none: '⚪ 입력 대기' };
+      badge.className = 'diag-badge ' + result.level;
+      badge.textContent = map[result.level];
+      var html = '';
+      for (var i = 0; i < result.items.length; i++) {
+        var it = result.items[i];
+        html += '<div class="diag-item ' + it.level + '">' +
+          '<div class="diag-item-label">' + it.label + '</div>' +
+          '<div class="diag-item-text">' + it.text + '</div>' +
+          '</div>';
+      }
+      document.getElementById('diagItems').innerHTML = html;
+    }
+
+    function onFertInput() {
+      var v = readFertInputs();
+      var result = diagnose(v);
+
+      var rateEl = document.getElementById('drainRateBadge');
+      if (result.rate === null) {
+        rateEl.textContent = '—';
+        rateEl.className = 'calc-value muted';
+      } else {
+        rateEl.textContent = fmt1(result.rate) + '%';
+        var cfg = FERT_STAGES[fertState.stage];
+        rateEl.className = 'calc-value' + (result.rate < cfg.drain[0] || result.rate > cfg.drain[1] ? (result.rate <= 10 || result.rate >= cfg.drain[1] + 10 ? ' bad' : ' warn') : '');
+      }
+
+      var diffEl = document.getElementById('ecDiffBadge');
+      if (result.diff === null) {
+        diffEl.textContent = '—';
+        diffEl.className = 'calc-value muted';
+      } else {
+        diffEl.textContent = signed2(result.diff);
+        diffEl.className = 'calc-value' + (result.diff >= 0.5 ? (result.diff >= 0.8 ? ' bad' : ' warn') : (result.diff < -0.1 ? ' warn' : ''));
+      }
+
+      renderDiagnosis(result);
+      fertState.lastDiagnosis = result;
+    }
+
+    async function saveFert() {
+      var btn = document.getElementById('fertSaveBtn');
+      var v = readFertInputs();
+      var dateStr = document.getElementById('fertDate').value || getLocalToday();
+      var result = diagnose(v);
+      var advice = result.items.map(function(it) { return it.label + ': ' + it.text; }).join(' / ');
+      if (advice.length > 900) advice = advice.slice(0, 897) + '...';
+
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+      try {
+        var data = await callApi({
+          action: 'fert_save',
+          date: dateStr,
+          house: fertState.house,
+          stage: fertState.stage,
+          supply_ml: v.supply_ml === null ? '' : String(v.supply_ml),
+          supply_ec: v.supply_ec === null ? '' : String(v.supply_ec),
+          supply_ph: v.supply_ph === null ? '' : String(v.supply_ph),
+          drain_ml: v.drain_ml === null ? '' : String(v.drain_ml),
+          drain_ec: v.drain_ec === null ? '' : String(v.drain_ec),
+          drain_ph: v.drain_ph === null ? '' : String(v.drain_ph),
+          drain_rate: result.rate === null ? '' : fmt1(result.rate),
+          ec_diff: result.diff === null ? '' : fmt2(result.diff),
+          advice: advice,
+          note: document.getElementById('fertNote').value || ''
+        });
+        fertState.data = data.houses || fertState.data;
+        fertState.date = dateStr;
+        renderFertChips();
+        showToast(fertState.house + '동 급액·배액 저장 완료!');
+      } catch (err) {
+        showToast('저장 실패: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '저장하기';
+      }
+    }
+
+    async function clearFert() {
+      var dateStr = document.getElementById('fertDate').value || getLocalToday();
+      var rec = fertState.data[fertState.house];
+      if (!rec) {
+        showToast('지울 저장값이 없습니다');
+        return;
+      }
+      if (!confirm(fertState.house + '동 ' + dateStr + ' 급액·배액 기록을 지울까요?')) return;
+      try {
+        var data = await callApi({ action: 'fert_clear', date: dateStr, house: fertState.house });
+        fertState.data = data.houses || { '1': null, '3': null, '6': null };
+        renderFertChips();
+        setFertInputs(null);
+        onFertInput();
+        showToast(fertState.house + '동 기록 지움');
+      } catch (err) {
+        showToast('지우기 실패: ' + err.message);
+      }
+    }
+
+    /* ================= 초기화 ================= */
     document.getElementById('datePicker').value = getLocalToday();
+    document.getElementById('fertDate').value = getLocalToday();
+    fertState.date = getLocalToday();
+    fertState.stage = defaultFertStage();
+    renderFertChips();
+    onFertInput();
     render();
     loadData();
 
