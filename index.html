@@ -955,7 +955,7 @@
         add(lv, '배액률 ' + fmt1(rate) + '% — 낮음 (적정 ' + lo + '~' + hi + '%)',
           '적정보다 ' + def + '%p 낮습니다. 근권에 비료(염류)가 쌓여 뿌리 장해·생장 정지가 올 수 있어요. ' +
           '지금 급액 ' + Math.round(v.supply_ml) + 'mL 기준으로는 배액이 ' + needMl + 'mL 이상 나와야 하는데 ' + Math.round(v.drain_ml) + 'mL뿐입니다(약 ' + gapMl + 'mL 부족). ' +
-          '① 1회 급액량을 ' + Math.round(gapMl / 3) + '~' + Math.round(gapMl / 2 + 1) + 'mL 늘리거나 ② 급액 횟수를 1~2회 추가하고, 급액 후 20~30분 내 배액이 떨어지는지 확인하세요.');
+          '① 1회 급액량을 10~20% 늘리거나(약 ' + Math.round(v.supply_ml * 0.1) + '~' + Math.round(v.supply_ml * 0.2) + 'mL 추가) ② 급액 횟수를 1~2회 추가해 배액이 ' + needMl + 'mL 이상 나오게 하고, 급액 후 20~30분 내 배액이 떨어지는지 확인하세요.');
       } else if (rate > hi) {
         var over = fmt1(rate - hi);
         var targetMl = Math.round(v.supply_ml * hi / 100);
