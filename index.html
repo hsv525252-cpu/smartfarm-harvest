@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <title>스마트팜 오이 관리 — 수확·환경·생육·방제·손익·작업</title>
+  <title>스마트팜 오이 관리 — 수확·급배액·환경·생육·방제·손익·작업·차트</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -2885,6 +2885,7 @@
         },
         y: {
           beginAtZero: opt.yBeginZero !== false,
+          grace: opt.yBeginZero === false ? '12%' : '4%',
           grid: { color: 'rgba(0,0,0,0.06)' },
           ticks: { font: { size: 10 }, callback: opt.yFmt || undefined },
           title: opt.yTitle ? { display: true, text: opt.yTitle, font: { size: 10, weight: '700' }, color: '#98a595' } : undefined
@@ -2894,6 +2895,7 @@
         scales.y1 = {
           position: 'right',
           beginAtZero: opt.y1BeginZero !== false,
+          grace: opt.y1BeginZero === false ? '12%' : '4%',
           grid: { drawOnChartArea: false },
           ticks: { font: { size: 10 }, callback: opt.y1Fmt || undefined },
           title: opt.y1Title ? { display: true, text: opt.y1Title, font: { size: 10, weight: '700' }, color: '#98a595' } : undefined
@@ -2949,7 +2951,7 @@
           ]
         },
         options: chartOptions({
-          yTitle: '개', y1: true, y1Title: '%', y1BeginZero: true,
+          yTitle: '개', yFmt: fmtNum, y1: true, y1Title: '%', y1BeginZero: true,
           tooltip: { label: function (ctx) {
             if (ctx.dataset.yAxisID === 'y1') return ' 수확률 ' + ctx.parsed.y + '%';
             return ' 수확 ' + fmtNum(ctx.parsed.y) + '개';
