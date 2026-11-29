@@ -2351,6 +2351,10 @@
       v.flower_sex = growthState.sex;
       return v;
     }
+    function fmtCompact(n) {
+      if (n === null || n === undefined) return '-';
+      return String(Math.round(n * 100) / 100);
+    }
     function growthFruitSum(v) {
       var keys = ['ripe_cnt', 'unripe_cnt', 'cull_cnt'];
       var sum = 0, any = false;
@@ -2453,22 +2457,22 @@
       /* 마디수 vs 엽수 */
       if (v.node_cnt !== null) {
         if (v.leaves !== null && v.leaves < v.node_cnt - 2) {
-          b.add('warn', '마디수 ' + fmt1(v.node_cnt) + ' · 엽수 ' + fmt1(v.leaves) + ' — 엽수 부족', '마디수에 비해 잎이 적습니다. 하위엽 적엽이 많았거나 낙엽·병해로 잎이 빠졌을 수 있으니 광 투과와 병반을 확인하세요.');
+          b.add('warn', '마디수 ' + fmtCompact(v.node_cnt) + ' · 엽수 ' + fmtCompact(v.leaves) + ' — 엽수 부족', '마디수에 비해 잎이 적습니다. 하위엽 적엽이 많았거나 낙엽·병해로 잎이 빠졌을 수 있으니 광 투과와 병반을 확인하세요.');
         } else {
-          b.add('good', '마디수 ' + fmt1(v.node_cnt) + ' — 기록', '마디수는 신장 속도의 기준입니다. 다음 조사와 비교해 주당 마디 증가가 일정한지 보세요.');
+          b.add('good', '마디수 ' + fmtCompact(v.node_cnt) + ' — 기록', '마디수는 신장 속도의 기준입니다. 다음 조사와 비교해 주당 마디 증가가 일정한지 보세요.');
         }
       }
 
       /* 엽록소 */
       if (v.spad !== null) {
         if (v.spad < 35) {
-          b.add('bad', '엽록소 SPAD ' + fmt1(v.spad) + ' — 낮음', '잎 색이 옅습니다. 질소·마그네슘 결핍, 뿌리 활력 저하, 과습·저온을 확인하세요. 같은 잎을 3~4회 재어 평균한 값으로 판단합니다.');
+          b.add('bad', '엽록소 SPAD ' + fmtCompact(v.spad) + ' — 낮음', '잎 색이 옅습니다. 질소·마그네슘 결핍, 뿌리 활력 저하, 과습·저온을 확인하세요. 같은 잎을 3~4회 재어 평균한 값으로 판단합니다.');
         } else if (v.spad < 40) {
-          b.add('warn', '엽록소 SPAD ' + fmt1(v.spad) + ' — 다소 낮음', '광합성 능력이 떨어지는 구간입니다. 급액 EC·pH와 야간온도를 확인하고, 하위엽 황화가 번지는지 보세요.');
+          b.add('warn', '엽록소 SPAD ' + fmtCompact(v.spad) + ' — 다소 낮음', '광합성 능력이 떨어지는 구간입니다. 급액 EC·pH와 야간온도를 확인하고, 하위엽 황화가 번지는지 보세요.');
         } else if (v.spad <= 50) {
-          b.add('good', '엽록소 SPAD ' + fmt1(v.spad) + ' — 양호', '성엽의 엽록소가 충분합니다(백다다기 성엽 참고 40~50).');
+          b.add('good', '엽록소 SPAD ' + fmtCompact(v.spad) + ' — 양호', '성엽의 엽록소가 충분합니다(백다다기 성엽 참고 40~50).');
         } else {
-          b.add('warn', '엽록소 SPAD ' + fmt1(v.spad) + ' — 높음', '질소 과다·도장과 함께 나타나기 쉽습니다. 경경·절간장이 함께 큰지 확인하세요.');
+          b.add('warn', '엽록소 SPAD ' + fmtCompact(v.spad) + ' — 높음', '질소 과다·도장과 함께 나타나기 쉽습니다. 경경·절간장이 함께 큰지 확인하세요.');
         }
       }
 
@@ -2483,13 +2487,13 @@
         if (v.cull_cnt !== null && total > 0) {
           var cullRate = Math.round(v.cull_cnt / total * 100);
           if (cullRate >= 15) {
-            b.add('bad', '비품·기형 ' + fmt1(v.cull_cnt) + '개 (' + cullRate + '%) — 많음', '초기 병든 과·기형과가 많습니다. 온도 편차·수분 불균일·총채벌레·칼슘 부족을 확인하고 병든 과는 바로 제거하세요.');
+            b.add('bad', '비품·기형 ' + fmtCompact(v.cull_cnt) + '개 (' + cullRate + '%) — 많음', '초기 병든 과·기형과가 많습니다. 온도 편차·수분 불균일·총채벌레·칼슘 부족을 확인하고 병든 과는 바로 제거하세요.');
           } else if (cullRate >= 5) {
             b.add('warn', '비품·기형 ' + cullRate + '% — 주의', '기형과가 조금씩 나오고 있습니다. 야간온도 편차와 관수 간격을 일정하게 맞춰주세요.');
           }
         }
         if (v.unripe_cnt !== null && v.ripe_cnt !== null && v.unripe_cnt >= 3 && v.unripe_cnt > v.ripe_cnt * 2) {
-          b.add('warn', '미성숙과 ' + fmt1(v.unripe_cnt) + '개 — 수확 지연', '15cm 미만 과가 쌓여 있습니다. 수확 주기를 2~3일로 짧게 가져가 비대와 착과가 밀리지 않게 하세요.');
+          b.add('warn', '미성숙과 ' + fmtCompact(v.unripe_cnt) + '개 — 수확 지연', '15cm 미만 과가 쌓여 있습니다. 수확 주기를 2~3일로 짧게 가져가 비대와 착과가 밀리지 않게 하세요.');
         }
       }
 
@@ -2506,12 +2510,12 @@
         b.add('warn', '곡과 — 바깥곡선 ' + fmt1(v.fruit_curve - v.fruit_len) + 'cm 차이', '과가 많이 휘었습니다. 관수·양분 편차, 유인 방향, 온도 변화를 확인하고 착과 위치를 조정하세요.');
       }
       if (v.fruit_wt !== null && v.fruit_len !== null && v.fruit_len >= 24) {
-        b.add('good', '수확과 평균 ' + fmt1(v.fruit_wt) + 'g — 기록', '직선 24cm 이상 수확과의 평균 과중입니다. 과중은 절대값보다 추세가 중요하니 같은 동의 지난 조사와 비교하세요.');
+        b.add('good', '수확과 평균 ' + fmtCompact(v.fruit_wt) + 'g — 기록', '직선 24cm 이상 수확과의 평균 과중입니다. 과중은 절대값보다 추세가 중요하니 같은 동의 지난 조사와 비교하세요.');
       }
 
       /* 착과수 */
       if (v.fruit_set !== null) {
-        b.add('good', '착과수 ' + fmt1(v.fruit_set) + '개 — 기록', '표본 주당 착과수는 절대값보다 추세가 중요합니다. 같은 동의 지난 조사와 비교해 줄고 있으면 야간온도·수분·광 부족을 먼저 확인하세요.');
+        b.add('good', '착과수 ' + fmtCompact(v.fruit_set) + '개 — 기록', '표본 주당 착과수는 절대값보다 추세가 중요합니다. 같은 동의 지난 조사와 비교해 줄고 있으면 야간온도·수분·광 부족을 먼저 확인하세요.');
       }
 
       /* 종합 균형 */
@@ -2536,7 +2540,7 @@
       var v = readGrowthInputs();
       var sum = growthFruitSum(v);
       var hint = document.getElementById('grFruitSetAuto');
-      if (hint) hint.textContent = sum === null ? '자동 합계 —' : '자동 합계 ' + fmt1(sum) + ' (성숙+미성숙+비품)';
+      if (hint) hint.textContent = sum === null ? '자동 합계 —' : '자동 합계 ' + fmtCompact(sum) + ' (성숙+미성숙+비품)';
       growthState.fruitSum = sum;
       updateGrowthCounts();
       var vd = {};
