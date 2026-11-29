@@ -761,7 +761,7 @@
   <div id="viewEnv" style="display:none">
     <div class="header">
       <div class="title">🌡️ 환경·난방</div>
-      <div class="total-badge" id="envHouseBadge" style="background:#00695c">1동</div>
+      <div class="total-badge" id="envHouseBadge" style="background:#00695c">전체</div>
     </div>
 
     <div class="date-bar">
@@ -770,16 +770,7 @@
       <button class="date-btn" onclick="shiftEnvDate(1)">›</button>
     </div>
 
-    <div class="sec-label">동 선택 (전체 = 오늘 기록 평균)</div>
-    <div class="chip-row" id="envHouseChips">
-      <button class="chip" data-house="전체" onclick="selectEnvHouse('전체')">전체</button>
-      <button class="chip" data-house="1" onclick="selectEnvHouse('1')">1동</button>
-      <button class="chip" data-house="2" onclick="selectEnvHouse('2')">2동</button>
-      <button class="chip" data-house="3" onclick="selectEnvHouse('3')">3동</button>
-      <button class="chip" data-house="4" onclick="selectEnvHouse('4')">4동</button>
-      <button class="chip" data-house="5" onclick="selectEnvHouse('5')">5동</button>
-      <button class="chip" data-house="6" onclick="selectEnvHouse('6')">6동</button>
-    </div>
+    <div class="sec-label">온실 전체(1~6동) 기준으로 하루 한 번 입력</div>
 
     <div class="card">
       <div class="card-title">🌡️ 온습도 · VPD <span class="sub" id="envFillHint">미입력</span></div>
@@ -1759,39 +1750,14 @@
     }
 
     /* ================= 🌡️ 환경·난방 ================= */
-    var ENV_HOUSES = ['1', '2', '3', '4', '5', '6'];
-    var envState = { date: '', house: '1', records: [], vpdAuto: true, last: null };
+    /* 환경·난방은 1~6동 구분 없이 온실 전체('전체') 한 건으로 입력·조회 */
+    var envState = { date: '', house: '전체', records: [], vpdAuto: true, last: null };
 
-    function envFindRec(h) {
+    function envFindRec() {
       for (var i = 0; i < envState.records.length; i++) {
-        if (String(envState.records[i].house) === String(h)) return envState.records[i];
+        if (String(envState.records[i].house) === '전체') return envState.records[i];
       }
       return null;
-    }
-    function envAverage() {
-      var fields = ['day_temp', 'night_temp', 'day_hum', 'night_hum', 'vpd', 'co2', 'solar', 'sub_wc', 'sub_ec', 'boiler_h', 'kerosene_l'];
-      var avg = {};
-      for (var f = 0; f < fields.length; f++) {
-        var k = fields[f];
-        var sum = 0, n = 0;
-        for (var i = 0; i < envState.records.length; i++) {
-          var v = envState.records[i][k];
-          if (v !== null && v !== undefined) { sum += Number(v); n++; }
-        }
-        avg[k] = n ? sum / n : null;
-      }
-      return avg;
-    }
-    function renderEnvChips() {
-      var chips = document.querySelectorAll('#envHouseChips .chip');
-      for (var i = 0; i < chips.length; i++) {
-        var h = chips[i].getAttribute('data-house');
-        chips[i].classList.toggle('active', h === envState.house);
-        var has = (h !== '전체') && envFindRec(h);
-        chips[i].textContent = (h === '전체' ? '전체' : h + '동') + (has ? ' ✅' : '');
-      }
-      document.getElementById('envHouseBadge').textContent = (envState.house === '전체') ? '전체 평균' : envState.house + '동';
-      document.getElementById('envSaveBtn').disabled = (envState.house === '전체');
     }
     function setEnvInputs(rec) {
       rec = rec || {};
@@ -1943,39 +1909,17 @@
       try {
         var data = await callApi({ action: 'env_get', date: dateStr });
         envState.records = data.records || [];
-        renderEnvChips();
-        if (envState.house === '전체') {
-          setEnvInputs(envAverage());
-          document.getElementById('envFillHint').textContent = '오늘 ' + envState.records.length + '개 동 평균';
-        } else {
-          var rec = envFindRec(envState.house);
-          setEnvInputs(rec);
-          document.getElementById('envFillHint').textContent = rec ? '저장값 불러옴' : '미입력';
-        }
+        var rec = envFindRec();
+        setEnvInputs(rec);
+        document.getElementById('envFillHint').textContent = rec ? '저장값 불러옴' : '미입력';
         onEnvInput();
-        if (envState.house === '전체') document.getElementById('envSaveBtn').disabled = true;
+        document.getElementById('envSaveBtn').disabled = false;
       } catch (err) {
         showToast('환경 불러오기 실패: ' + err.message);
       }
     }
-    function selectEnvHouse(h) {
-      envState.house = h;
-      renderEnvChips();
-      if (h === '전체') {
-        setEnvInputs(envAverage());
-        document.getElementById('envFillHint').textContent = '오늘 ' + envState.records.length + '개 동 평균';
-        onEnvInput();
-        document.getElementById('envSaveBtn').disabled = true;
-      } else {
-        var rec = envFindRec(h);
-        setEnvInputs(rec);
-        document.getElementById('envFillHint').textContent = rec ? '저장값 불러옴' : '미입력';
-        onEnvInput();
-      }
-    }
     function shiftEnvDate(delta) { shiftPicker('envDate', delta, loadEnv); }
     async function saveEnv() {
-      if (envState.house === '전체') { showToast('동을 선택해야 저장할 수 있습니다'); return; }
       var btn = document.getElementById('envSaveBtn');
       var v = readEnvInputs();
       var result = envState.last || envDiagnose(v);
@@ -1984,7 +1928,7 @@
       btn.textContent = '저장 중...';
       try {
         var p = {
-          action: 'env_save', date: dateStr, house: envState.house,
+          action: 'env_save', date: dateStr, house: '전체',
           day_temp: v.day_temp === null ? '' : v.day_temp,
           night_temp: v.night_temp === null ? '' : v.night_temp,
           day_hum: v.day_hum === null ? '' : v.day_hum,
@@ -2001,28 +1945,26 @@
         };
         var data = await callApi(p);
         envState.records = data.records || envState.records;
-        renderEnvChips();
-        showToast(envState.house + '동 환경 저장 완료!');
+        document.getElementById('envFillHint').textContent = '저장값 불러옴';
+        showToast('전체 환경 저장 완료!');
       } catch (err) {
         showToast('저장 실패: ' + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = '저장하기';
-        if (envState.house === '전체') btn.disabled = true;
       }
     }
     async function clearEnv() {
-      if (envState.house === '전체') { showToast('동을 선택해야 지울 수 있습니다'); return; }
       var dateStr = textVal('envDate') || getLocalToday();
-      if (!envFindRec(envState.house)) { showToast('지울 저장값이 없습니다'); return; }
-      if (!confirm(envState.house + '동 ' + dateStr + ' 환경 기록을 지울까요?')) return;
+      if (!envFindRec()) { showToast('지울 저장값이 없습니다'); return; }
+      if (!confirm(dateStr + ' 전체 환경 기록을 지울까요?')) return;
       try {
-        var data = await callApi({ action: 'env_clear', date: dateStr, house: envState.house });
+        var data = await callApi({ action: 'env_clear', date: dateStr, house: '전체' });
         envState.records = data.records || [];
-        renderEnvChips();
         setEnvInputs(null);
         onEnvInput();
-        showToast(envState.house + '동 환경 기록 지움');
+        document.getElementById('envFillHint').textContent = '미입력';
+        showToast('전체 환경 기록 지움');
       } catch (err) {
         showToast('지우기 실패: ' + err.message);
       }
@@ -2740,7 +2682,6 @@
     pestState.date = getLocalToday();
     workState.date = getLocalToday();
     finState.month = getLocalToday().slice(0, 7);
-    renderEnvChips();
     renderGrowthChips();
     renderPestChips();
     renderFinChips();
