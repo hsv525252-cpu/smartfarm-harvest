@@ -746,10 +746,12 @@
     .dm-date.active { border-color: #ef6c00; background: #fff4e8; color: #bf360c; }
     .dm-date small { display: block; font-size: 9.5px; font-weight: 700; color: #a0ae9c; }
     .dm-date.active small { color: #e08040; }
-    .dm-glance { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,.06); margin-bottom: 10px; }
+    .dm-glance { width: 100%; table-layout: fixed; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,.06); margin-bottom: 10px; }
     .dm-glance th, .dm-glance td { padding: 7px 6px; font-size: 11.5px; text-align: right; border-bottom: 1px solid #f0f4ee; }
     .dm-glance th { background: #f6f9f4; font-size: 10.5px; font-weight: 800; color: #6b7a66; text-align: right; padding: 6px; }
-    .dm-glance th:first-child, .dm-glance td:first-child { text-align: left; font-weight: 800; color: #33402f; }
+    .dm-glance th:first-child, .dm-glance td:first-child { text-align: left; font-weight: 800; color: #33402f; width: 27%; }
+    .dm-glance th:nth-child(2), .dm-glance td:nth-child(2) { width: 25%; }
+    .dm-glance th:nth-child(3), .dm-glance td:nth-child(3) { width: 25%; }
     .dm-glance td b { font-size: 12.5px; font-weight: 900; color: #26331f; }
     .dm-glance tr:last-child td { border-bottom: none; }
     .dm-glance .up { color: #d84315; font-weight: 900; }
