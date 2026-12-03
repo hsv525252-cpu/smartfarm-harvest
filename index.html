@@ -734,6 +734,57 @@
     }
     .mk-year-btn.active { background: #fff; color: #1b5e20; box-shadow: 0 1px 5px rgba(0,0,0,.1); }
     .mk-legend { display: flex; gap: 14px; justify-content: center; font-size: 11px; font-weight: 800; color: #6b7a66; margin: 2px 0 6px; }
+/* ===== 데일리(일별) 공판장 시세 — 청과별 상위5 ===== */
+    .dm-head { background: #fff; border-radius: 16px; padding: 12px 12px 10px; box-shadow: 0 1px 5px rgba(0,0,0,.06); margin-bottom: 10px; }
+    .dm-title { font-size: 14px; font-weight: 900; color: #26331f; letter-spacing: -.3px; }
+    .dm-title .dm-sub { display: block; font-size: 10.5px; font-weight: 700; color: #98a595; margin-top: 2px; letter-spacing: 0; }
+    .dm-dates { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+    .dm-date {
+      flex: 0 0 auto; border: 1.5px solid #e0e8dc; background: #fbfdfa; border-radius: 11px;
+      padding: 7px 11px; font-size: 12px; font-weight: 800; color: #5b6f57; cursor: pointer; white-space: nowrap;
+    }
+    .dm-date.active { border-color: #ef6c00; background: #fff4e8; color: #bf360c; }
+    .dm-date small { display: block; font-size: 9.5px; font-weight: 700; color: #a0ae9c; }
+    .dm-date.active small { color: #e08040; }
+    .dm-glance { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 5px rgba(0,0,0,.06); margin-bottom: 10px; }
+    .dm-glance th, .dm-glance td { padding: 7px 6px; font-size: 11.5px; text-align: right; border-bottom: 1px solid #f0f4ee; }
+    .dm-glance th { background: #f6f9f4; font-size: 10.5px; font-weight: 800; color: #6b7a66; text-align: right; padding: 6px; }
+    .dm-glance th:first-child, .dm-glance td:first-child { text-align: left; font-weight: 800; color: #33402f; }
+    .dm-glance td b { font-size: 12.5px; font-weight: 900; color: #26331f; }
+    .dm-glance tr:last-child td { border-bottom: none; }
+    .dm-glance .up { color: #d84315; font-weight: 900; }
+    .dm-glance .dn { color: #1565c0; font-weight: 900; }
+    .dm-glance .flat { color: #9aa795; font-weight: 800; }
+    .dm-glance .dm-nil { color: #b3bdb0; }
+    .dm-card { background: #fff; border-radius: 16px; padding: 11px 12px 10px; box-shadow: 0 1px 5px rgba(0,0,0,.06); margin-bottom: 9px; border-left: 4px solid #ef6c00; }
+    .dm-card[data-mkt="대전노은"] { border-left-color: #1565c0; }
+    .dm-card[data-mkt="익산"] { border-left-color: #2e7d32; }
+    .dm-card[data-mkt="전주"] { border-left-color: #6a1b9a; }
+    .dm-card[data-mkt="군산"] { border-left-color: #5d4037; }
+    .dm-ch { display: flex; align-items: baseline; gap: 6px; }
+    .dm-name { font-size: 13px; font-weight: 900; color: #26331f; }
+    .dm-mix { font-size: 10.5px; font-weight: 700; color: #98a595; margin-left: auto; }
+    .dm-price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+    .dm-big { font-size: 21px; font-weight: 900; letter-spacing: -.8px; color: #26331f; line-height: 1.1; }
+    .dm-big.nil { font-size: 13px; color: #a8b3a4; letter-spacing: 0; }
+    .dm-small { font-size: 11px; font-weight: 800; color: #6b7a66; }
+    .dm-small .up { color: #d84315; }
+    .dm-small .dn { color: #1565c0; }
+    .dm-small .flat { color: #9aa795; }
+    .dm-lots { margin-top: 8px; border-top: 1px dashed #e6ede3; padding-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .dm-lot { display: grid; grid-template-columns: 15px 58px 1fr; align-items: center; gap: 6px; }
+    .dm-rk { font-size: 9.5px; font-weight: 900; color: #fff; background: #cfd8cb; border-radius: 4px; text-align: center; line-height: 14px; height: 14px; }
+    .dm-lot:first-child .dm-rk { background: #ef6c00; }
+    .dm-lot:nth-child(2) .dm-rk { background: #f9a825; }
+    .dm-lot:nth-child(3) .dm-rk { background: #9e9d24; }
+    .dm-pr { font-size: 12px; font-weight: 900; color: #26331f; text-align: right; }
+    .dm-who { font-size: 10.5px; font-weight: 700; color: #5f6b5b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dm-who b { font-weight: 900; color: #33402f; }
+    .dm-who span { color: #9aa795; font-weight: 600; }
+    .dm-note { margin-top: 7px; font-size: 10.5px; font-weight: 700; color: #7c8a77; line-height: 1.5; background: #f7faf5; border-radius: 9px; padding: 6px 8px; }
+    .dm-note.nil { background: #fbf7f0; color: #8d7550; }
+    .dm-src { font-size: 10px; font-weight: 600; color: #a8b3a4; text-align: center; line-height: 1.55; margin: 6px 0 14px; }
+    .dm-sep { height: 1px; background: #e6ede3; margin: 4px 0 14px; }
 
     /* ============== 📏 생육 탭 (표준 항목·가이드) ============== */
     .gr-section {
@@ -1396,6 +1447,14 @@
       <div class="total-badge" id="marketBadge" style="background:#5d4037">불러오는 중…</div>
     </div>
 
+    <div class="dm-head">
+      <div class="dm-title">오늘의 5개 시장 경락가<span class="dm-sub">백다다기 오이 10kg 상자 · 청과(법인)별 상위 1~5등</span></div>
+      <div class="dm-dates" id="dmDates"></div>
+    </div>
+    <div id="dmBody"><div class="empty-hint">일별 시세를 불러오는 중…</div></div>
+    <div class="dm-src" id="dmSource"></div>
+    <div class="dm-sep"></div>
+
     <div class="mk-year-row" id="marketYearRow"></div>
     <div class="chart-range" id="marketRangeText">대전 오정 · 대전 노은 백다다기 오이 10kg 경락가</div>
 
@@ -1587,6 +1646,7 @@
         loadChart();
       } else if (tab === 'market') {
         loadMarket();
+        loadDailyMarket();
       }
       window.scrollTo(0, 0);
     }
@@ -1682,6 +1742,119 @@
         showToast('공판장 시세 불러오기 실패: ' + err.message);
       }
       marketState.loading = false;
+    }
+
+    /* ---- 일별 공판장 시세 (청과별 상위5) ---- */
+    var DM_URL = 'data/daily_market.json';
+    var dmState = { data: null, date: null, loading: false, err: null };
+
+    function dmWeekday(ds) {
+      var p = ds.split('-');
+      var w = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay();
+      return ['일', '월', '화', '수', '목', '금', '토'][w];
+    }
+    function dmMarketOrder(m) {
+      var o = ['대전오정', '대전노은', '익산', '전주', '군산'];
+      var i = o.indexOf(m);
+      return i < 0 ? 99 : i;
+    }
+
+    async function loadDailyMarket(force) {
+      if (dmState.loading) return;
+      if (dmState.data && !force) { renderDailyMarket(); return; }
+      dmState.loading = true;
+      var body = document.getElementById('dmBody');
+      if (body) body.innerHTML = '<div class="empty-hint">일별 시세를 불러오는 중…</div>';
+      try {
+        var res = await fetch(DM_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var d = await res.json();
+        if (!d || !d.days) throw new Error('형식 오류');
+        dmState.data = d;
+        dmState.err = null;
+        if (!dmState.date || !d.days[dmState.date]) {
+          dmState.date = (d.dates && d.dates.length) ? d.dates[0] : Object.keys(d.days).sort().reverse()[0];
+        }
+        renderDailyMarket();
+      } catch (err) {
+        dmState.err = err.message;
+        if (body) body.innerHTML = '<div class="empty-hint">일별 시세를 불러오지 못했습니다: ' + err.message + '</div>';
+        var srcEl = document.getElementById('dmSource');
+        if (srcEl) srcEl.textContent = '';
+      }
+      dmState.loading = false;
+    }
+
+    function setDmDate(ds) {
+      dmState.date = ds;
+      renderDailyMarket();
+    }
+
+    function renderDailyMarket() {
+      var d = dmState.data;
+      if (!d) return;
+      var datesEl = document.getElementById('dmDates');
+      var dates = d.dates || Object.keys(d.days || {}).sort().reverse();
+      if (datesEl) {
+        var dh = '';
+        dates.forEach(function (ds) {
+          dh += '<button class="dm-date' + (ds === dmState.date ? ' active' : '') + '" onclick="setDmDate(\'' + ds + '\')">' +
+            ds.slice(5, 7) + '.' + ds.slice(8, 10) + ' (' + dmWeekday(ds) + ')<small>' + ds.slice(0, 4) + '</small></button>';
+        });
+        datesEl.innerHTML = dh;
+      }
+      var day = d.days[dmState.date] || { markets: [] };
+      var ms = (day.markets || []).slice().sort(function (a, b) { return dmMarketOrder(a.market) - dmMarketOrder(b.market); });
+
+      function chgCell(v) {
+        if (v === null || v === undefined) return '<span class="flat">–</span>';
+        var c = v > 0 ? 'up' : (v < 0 ? 'dn' : 'flat');
+        return '<span class="' + c + '">' + (v > 0 ? '+' : '') + v.toFixed(1) + '%</span>';
+      }
+
+      var g = '<table class="dm-glance"><thead><tr><th>시장</th><th>최상가</th><th>물량가중</th><th>전일비</th></tr></thead><tbody>';
+      ms.forEach(function (m) {
+        g += '<tr><td>' + m.market + '</td>' +
+          '<td>' + ((m.max === null || m.max === undefined) ? '<span class="dm-nil">–</span>' : '<b>' + fmtNum(m.max) + '</b>') + '</td>' +
+          '<td>' + ((m.wavg === null || m.wavg === undefined) ? '<span class="dm-nil">–</span>' : fmtNum(m.wavg)) + '</td>' +
+          '<td>' + chgCell(m.chg) + '</td></tr>';
+      });
+      g += '</tbody></table>';
+
+      var cards = '';
+      ms.forEach(function (m) {
+        var nil = !m.count;
+        var chgLine = '';
+        if (!nil) {
+          chgLine = '<div class="dm-small" style="margin-top:3px">' +
+            (m.chg === null || m.chg === undefined ? '<span class="flat">전일비 –</span>' : chgCell(m.chg)) +
+            (m.chgBase ? ' <span style="color:#b3bdb0;font-weight:700">(' + m.chgBase + ')</span>' : '') + '</div>';
+        }
+        var lots = '';
+        if (m.lots && m.lots.length) {
+          lots = '<div class="dm-lots">' + m.lots.map(function (l) {
+            return '<div class="dm-lot"><span class="dm-rk">' + l.rank + '</span>' +
+              '<span class="dm-pr">' + fmtNum(l.price) + '</span>' +
+              '<span class="dm-who"><b>' + l.corp + '</b> <span>· ' + l.origin + ' · ' + l.qty + '상자</span></span></div>';
+          }).join('') + '</div>';
+        }
+        cards += '<div class="dm-card" data-mkt="' + m.market + '">' +
+          '<div class="dm-ch"><span class="dm-name">' + m.market + '</span>' +
+            '<span class="dm-mix">' + (nil ? '백다다기 0건' : m.count + '건 · ' + fmtNum(m.boxes) + '상자') + '</span></div>' +
+          '<div class="dm-price-row">' +
+            (nil
+              ? '<span class="dm-big nil">백다다기 ' + (m.market === '군산' ? '미게시' : '경매 0건') + '</span>'
+              : '<span class="dm-big">' + fmtNum(m.max) + '원</span>' +
+                '<span class="dm-small">상위5 <b>' + fmtNum(m.top5avg) + '</b> · 물량가중 <b>' + fmtNum(m.wavg) + '</b></span>') +
+          '</div>' + chgLine + lots +
+          (m.note ? '<div class="dm-note' + (nil ? ' nil' : '') + '">' + m.note + '</div>' : '') +
+          '</div>';
+      });
+
+      var body = document.getElementById('dmBody');
+      if (body) body.innerHTML = g + cards;
+      var src = document.getElementById('dmSource');
+      if (src) src.textContent = (d.caution ? d.caution + ' ' : '') + '출처: ' + (d.source || '');
     }
 
     function renderMarketView() {
